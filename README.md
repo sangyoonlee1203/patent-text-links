@@ -5,11 +5,11 @@ Columns: application_no, skey, publication_no, publication_date, applicant, titl
 
 Use `skey` (unique per document) to skip documents already processed; `publication_date` tells which week a row belongs to.
 
-## URL types
-- From publication 2026-12-03 on: static HTML pages on GitHub Pages
-  `https://sangyoonlee1203.github.io/patent-text-links/p/<YYMM>/<application_no 8 digits>.html`
-  (bibliographic data, English abstract, claims, full description — no scripts). Works as a NotebookLM website source.
-- Earlier rows: Google Docs (anyone with the link can view) — `/mobilebasic` gives static HTML, `/export?format=txt` plain text.
+## URL
+Static HTML pages on GitHub Pages (from publication 2026-12-03 on):
+`https://sangyoonlee1203.github.io/patent-text-links/p/<YYMM>/<application_no 8 digits>.html`
+(bibliographic data, English abstract, claims, full description — no scripts). Works as a NotebookLM website source.
+November 2026 publications (former Google Docs links) were removed after analysis.
 
 ## Monthly folders (GitHub Pages)
 - Index of months: https://sangyoonlee1203.github.io/patent-text-links/
