@@ -1,0 +1,4212 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>반도체 설비사 기술분류 마스터가이드 v9.2</title><style>body{max-width:1000px;margin:2em auto;padding:0 1em;font:15px/1.6 Arial,'Malgun Gothic',sans-serif;color:#222}h1{font-size:1.4em}h2{font-size:1.2em;border-bottom:1px solid #ccc;margin-top:1.8em}h3{font-size:1.05em}table{border-collapse:collapse;margin:.6em 0}td,th{border:1px solid #ccc;padding:3px 7px;vertical-align:top;text-align:left}th{background:#f2f2f2}code{background:#f4f4f4;padding:0 3px}pre{background:#f6f6f6;padding:.6em;overflow-x:auto;white-space:pre-wrap}blockquote{border-left:3px solid #ccc;margin:.6em 0;padding:.1em .8em;color:#444}</style></head>
+<body>
+<h1>반도체 설비사 기술분류 마스터가이드 v9.2</h1>
+<h2>v9.2 변경 요약 (2026-12-17, v9.1 대비)</h2>
+<ol>
+<li><strong>Device 규칙 정리(§1-4)</strong> — 분류1_주는 대표청구항(청구항 1)의 청구 대상으로 정한다. 분류2_대=Device · 분류2_중=소자 타입은 소자 타입이 청구 대상 그 자체일 때만 쓴다. 소자 타입이 없는 구조(패키지 기판 · 인터포저 · 배선 · 콘택 · 오버레이 타겟 · 접합 구조)는 분류1_주=Device + 공정 도메인 표준값이 정상이다. 소자를 만드는 방법은 Process / Device. '분류2_대 = Device 또는 Depo/Etch/Pkg' 와 'HBM → Pkg, DRAM 또는 …' 문구는 지웠다(§1-4-1 · §4 STEP A · §9 같이 고침).</li>
+<li><strong>중분류는 표준 목록에서만</strong> — 허용값 압축표(A)를 맨 앞에 두었다. 맞는 값이 없으면 <code>기타 (&lt;대분류&gt;)</code> + <code>신규라벨후보</code>. 잘못 쓰기 쉬운 값 → 표준값 표(B) 추가. 출력 직전 점검에 '분류2_중이 압축표 그 줄에 글자 그대로 있는가'를 넣었다. 옛 라벨(Chamber Hardware · RF/Power 등)이 남아 있던 §2-1-0 매핑표를 지우고, §4-4 · §4-6 표의 한글 중분류 이름을 표준 라벨로 바꿨다(다층 접합 정렬 검사 = <code>Overlay</code>).</li>
+<li><strong>허용값 규칙 세 가지</strong> — Other · Noise는 분류2_중을 비운다. 분류1_부는 분류1 값 또는 공란(<code>Parts</code> 금지). 분류2_대에 분류1 값(<code>Material</code> 등) 금지 — 반도체와 무관하면 Noise. §1-2 · §1-3 표에 남아 있던 '분류1_부 = MI' 예시를 고쳤다.</li>
+<li><strong>입력 소스 하나로(D)</strong> — GitHub Pages HTML · 원문 Markdown · 옛 구글 문서/Justia/Google Patents, skey = 출원번호. 서로 어긋나던 옛 ★ 상자 · 0-A~0-D · 부록 Z(Wintelips <code>tabGb</code> URL · 13자리 skey)를 지웠다. 판 변경 이력은 맨 뒤 부록 H로 옮겼다.</li>
+<li><strong>출력 17 → 12 키</strong> — <code>skey, 분류1_주, 분류1_부, 분류2_대, 분류2_중, 분류2_소, 청구유형, 특징, 분류근거, 키워드, 확신도, 신규라벨후보</code>. 삭제 = 출원번호 · Pain_Point · 해결수단 · 대표청구항_요약 · CPC_매칭 · 기술백서_챕터(§7 챕터 표도 삭제). 통합 = 대표키워드 + wintelips_AI요약_키워드 → <code>키워드</code>. 이름 바꿈 = 근거 → <code>분류근거</code>. 신설 = <code>청구유형</code> · <code>신규라벨후보</code>. 확신도는 H · M · L 한 글자. 분류2_소 최대 3개(중요한 것부터), 특징 90자 · 분류근거 60자 이내.</li>
+<li><strong>그대로 둔 것</strong> — 분류 열 이름(skey · 분류1_주 · 분류1_부 · 분류2_대 · 분류2_중 · 분류2_소), 분류체계 값(대분류 12 · 표준 중분류 · 소자 타입 6), 출력 형식(```json 블록 하나 · 객체 배열 · 다른 글 없음), '이번 skey 목록의 값만 그대로'.</li>
+<li>기타 — §9-2 분포 요약을 출력하지 않는다(JSON만). '다음 배치 진행할까요?' 안내를 지웠다.</li>
+</ol>
+<hr />
+<h2>★ 먼저 지킬 것 (본문의 다른 지시와 충돌하면 이 부분이 우선)</h2>
+<ol>
+<li><strong>입력</strong> = 이 가이드 + 특허 1건당 원문 1개(D). 한 특허의 분석에는 그 특허 원문만 쓴다. "batch 파일 없음"으로 멈추지 않는다.</li>
+<li><strong>식별자</strong> = <code>skey</code> = 출원번호 <code>NN/NNNNNN</code>(슬래시 포함). 질문에 적힌 '이번 skey 목록'의 값만 문자 그대로 쓴다. 공란 금지.</li>
+<li><strong>분류1_주는 원문 청구항 1의 청구 대상으로</strong> 정한다(§1 · §1-4). AI 요약만 보고 구조인지 방법인지 정하지 않는다 — 요약은 "~방법을 포함한다"인데 청구항 1은 구조인 경우가 많다.</li>
+<li><strong>분류2_중은 압축표 A에서만</strong>, 글자 그대로. 맞는 값이 없으면 <code>기타 (&lt;대분류&gt;)</code>로 적고 새 이름은 <code>신규라벨후보</code>에 적는다. 이름을 지어 분류2_중에 쓰지 않는다.</li>
+<li><strong>출력</strong> = ```json 코드블록 하나에 JSON 배열만. 특허 1건 = 객체 1개, 12개 키(C)를 정해진 순서로 모두. 서론 · 결론 · 설명 · 인용 각주 · 분포 요약 · 다음 안내 등 다른 글과 파일 생성은 금지.</li>
+</ol>
+<hr />
+<h2>A. 허용값 압축표 (이 표가 기준)</h2>
+<p><strong>분류1_주</strong> (공란 금지) · <strong>분류1_부</strong> (아래 값 또는 <code>""</code>)</p>
+<table>
+<thead>
+<tr>
+<th>값</th>
+<th>청구 대상</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Device</code></td>
+<td>구조 · 소자(결과물 구조체)</td>
+</tr>
+<tr>
+<td><code>Process</code></td>
+<td>처리 절차 · 시퀀스 · 레시피(방법)</td>
+</tr>
+<tr>
+<td><code>Equipment</code></td>
+<td>장치 · 챔버 · 부품 · 광학계</td>
+</tr>
+<tr>
+<td><code>SW</code></td>
+<td>알고리즘 · 제어 로직 · ML 모델 · 프로그램 · 저장매체</td>
+</tr>
+<tr>
+<td><code>Material</code></td>
+<td>조성물 · 전구체 · 슬러리 · 포토레지스트</td>
+</tr>
+<tr>
+<td><code>Other</code></td>
+<td>위 5개 아님</td>
+</tr>
+</tbody>
+</table>
+<p><strong>분류2_대 × 분류2_중</strong> — 분류2_중은 그 대분류 줄의 값만, 글자 그대로(띄어쓰기 · 슬래시 · 대소문자 포함).</p>
+<table>
+<thead>
+<tr>
+<th>분류2_대</th>
+<th>분류2_중 (표준)</th>
+<th>맞는 값이 없을 때</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Litho</code></td>
+<td><code>EUV Source/Optics</code> · <code>Photoresist/Develop</code> · <code>Multi-Patterning</code> · <code>Digital Litho</code> · <code>Computational Litho</code></td>
+<td><code>기타 (Litho)</code></td>
+</tr>
+<tr>
+<td><code>Etch</code></td>
+<td><code>Plasma Etch</code> · <code>ALE</code> · <code>Wet Etch</code> · <code>Selective/Profile Etch</code></td>
+<td><code>기타 (Etch)</code></td>
+</tr>
+<tr>
+<td><code>Depo</code></td>
+<td><code>Gapfill</code> · <code>ALD</code> · <code>CVD</code> · <code>PVD</code> · <code>Epitaxy</code> · <code>Electroplating</code> · <code>Metallization/Silicide</code></td>
+<td><code>기타 (Depo)</code></td>
+</tr>
+<tr>
+<td><code>CMP</code></td>
+<td><code>Metal/Dielectric CMP</code> · <code>CMP Endpoint</code> · <code>CMP Consumable</code></td>
+<td><code>기타 (CMP)</code></td>
+</tr>
+<tr>
+<td><code>Clean</code></td>
+<td><code>Wet Clean</code> · <code>Dry Clean</code> · <code>Supercritical Clean</code> · <code>Chamber In-situ Clean</code></td>
+<td><code>기타 (Clean)</code></td>
+</tr>
+<tr>
+<td><code>IMP</code></td>
+<td><code>Beamline Implant</code> · <code>Plasma Doping</code> · <code>Anneal</code></td>
+<td><code>기타 (IMP)</code></td>
+</tr>
+<tr>
+<td><code>Pkg</code></td>
+<td><code>Hybrid Bonding</code> · <code>Chiplet/3D IC</code> · <code>Fan-out/WLP</code> · <code>Dicing/Singulation</code> · <code>Backgrinding</code></td>
+<td><code>기타 (Pkg)</code></td>
+</tr>
+<tr>
+<td><code>MI</code></td>
+<td><code>Overlay</code> · <code>CD/Film/Position</code> · <code>Defect Inspection</code> · <code>Metrology AI/VM</code> · <code>In-situ Sensor</code></td>
+<td><code>기타 (MI)</code></td>
+</tr>
+<tr>
+<td><code>Parts</code></td>
+<td><code>Wafer Support</code> · <code>Gas Delivery</code> · <code>Chamber Consumable</code> · <code>Chamber Body/Seal</code> · <code>Component Coating</code> · <code>Power/RF</code> · <code>Thermal</code> · <code>Transport/Stage</code></td>
+<td><code>기타 (Parts)</code></td>
+</tr>
+<tr>
+<td><code>Facility</code></td>
+<td><code>Exhaust/Abatement</code> · <code>Gas Recycling/Supply</code></td>
+<td><code>기타 (Facility)</code></td>
+</tr>
+<tr>
+<td><code>Device</code> (§1-4 — 소자 타입이 청구 대상일 때만)</td>
+<td><code>DRAM</code> · <code>Flash</code> · <code>Logic</code> · <code>CIS</code> · <code>New Memory</code> · <code>Power Device</code></td>
+<td>없음 — 소자 타입이 없으면 위 공정 도메인으로(§1-4 규칙 3)</td>
+</tr>
+<tr>
+<td><code>Other</code> (반도체 인접, 체계 밖)</td>
+<td><code>""</code> (비움)</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>Noise</code> (반도체와 무관)</td>
+<td><code>""</code> (비움)</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>분류1 값(<code>Process</code> · <code>Equipment</code> · <code>SW</code> · <code>Material</code>)은 분류2_대에 쓰지 않는다. 분류2 값(<code>Pkg</code> · <code>MI</code> · <code>Parts</code> 등)은 분류1_주 · 분류1_부에 쓰지 않는다.</li>
+<li><code>기타 (&lt;대분류&gt;)</code>를 적었으면 <code>신규라벨후보</code>를 반드시 채운다(§0-4).</li>
+</ul>
+<hr />
+<h2>B. 이렇게 쓰지 말 것 → 표준값</h2>
+<table>
+<thead>
+<tr>
+<th>나온 값 (대분류)</th>
+<th>표준값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Abatement · Abatement/Scrubber (Facility)</td>
+<td><code>Exhaust/Abatement</code></td>
+</tr>
+<tr>
+<td>PECVD (Depo)</td>
+<td><code>CVD</code></td>
+</tr>
+<tr>
+<td>Epi (Depo)</td>
+<td><code>Epitaxy</code></td>
+</tr>
+<tr>
+<td>MLD (Depo)</td>
+<td><code>ALD</code></td>
+</tr>
+<tr>
+<td>Selective Etch (Etch)</td>
+<td><code>Selective/Profile Etch</code></td>
+</tr>
+<tr>
+<td>Susceptor/Pedestal (Parts)</td>
+<td><code>Wafer Support</code></td>
+</tr>
+<tr>
+<td>Robot · Wafer Transport · Platform (Parts)</td>
+<td><code>Transport/Stage</code></td>
+</tr>
+<tr>
+<td>Gas Supply (Parts)</td>
+<td><code>Gas Delivery</code></td>
+</tr>
+<tr>
+<td>Plasma Source · Matching · RF/Power (Parts)</td>
+<td><code>Power/RF</code></td>
+</tr>
+<tr>
+<td>Chamber Hardware (Parts)</td>
+<td>핵심 부위로 <code>Chamber Body/Seal</code> · <code>Chamber Consumable</code> · <code>Gas Delivery</code> 중</td>
+</tr>
+<tr>
+<td>Overlay/Alignment (MI)</td>
+<td><code>Overlay</code></td>
+</tr>
+<tr>
+<td>Optical Metrology · Tilt Sensor (MI)</td>
+<td><code>CD/Film/Position</code></td>
+</tr>
+<tr>
+<td>FDC · Virtual Metrology (MI)</td>
+<td><code>Metrology AI/VM</code></td>
+</tr>
+<tr>
+<td>OES · Sensor Wafer · In-situ Metrology · Outgassing Monitoring (MI)</td>
+<td><code>In-situ Sensor</code></td>
+</tr>
+<tr>
+<td>Ion Implanter · Beamline/Ion Source (IMP)</td>
+<td><code>Beamline Implant</code></td>
+</tr>
+<tr>
+<td>Chamber Clean (Clean)</td>
+<td><code>Chamber In-situ Clean</code></td>
+</tr>
+<tr>
+<td>Slurry Delivery (CMP)</td>
+<td><code>CMP Consumable</code></td>
+</tr>
+<tr>
+<td>연마 중 막두께 측정 (CMP)</td>
+<td><code>CMP Endpoint</code></td>
+</tr>
+<tr>
+<td>GAA/CFET · SRAM (Device)</td>
+<td><code>Logic</code></td>
+</tr>
+<tr>
+<td>3D DRAM (Device)</td>
+<td><code>DRAM</code></td>
+</tr>
+<tr>
+<td>하이브리드 본딩 · 다이싱/싱귤레이션 · 금속 CMP 등 한글 이름</td>
+<td>같은 뜻의 영문 표준값(<code>Hybrid Bonding</code> · <code>Dicing/Singulation</code> · <code>Metal/Dielectric CMP</code>)</td>
+</tr>
+<tr>
+<td>Infra (옛 대분류)</td>
+<td>설비 안 부품 = <code>Parts</code>, 팹 유틸리티 = <code>Facility</code></td>
+</tr>
+<tr>
+<td>Polishing Tool · Track · Bonding · HAR Etch 등</td>
+<td>그 대분류의 표준값 중에서 고르고, 없으면 <code>기타 (…)</code> + 신규라벨후보</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>C. 출력 — 12개 키 (이 순서 고정)</h2>
+<pre><code>skey, 분류1_주, 분류1_부, 분류2_대, 분류2_중, 분류2_소, 청구유형, 특징, 분류근거, 키워드, 확신도, 신규라벨후보
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>키</th>
+<th>값</th>
+<th>공란</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skey</code></td>
+<td>출원번호 <code>NN/NNNNNN</code> — 이번 skey 목록의 값 그대로</td>
+<td>금지</td>
+</tr>
+<tr>
+<td><code>분류1_주</code></td>
+<td>A의 분류1 값 1개</td>
+<td>금지</td>
+</tr>
+<tr>
+<td><code>분류1_부</code></td>
+<td>A의 분류1 값 1개 또는 <code>""</code> (2개 병기 금지)</td>
+<td>허용</td>
+</tr>
+<tr>
+<td><code>분류2_대</code></td>
+<td>A의 분류2_대 값 1개</td>
+<td>금지</td>
+</tr>
+<tr>
+<td><code>분류2_중</code></td>
+<td>A의 그 대분류 줄 값 글자 그대로 · Other/Noise는 <code>""</code></td>
+<td>Other/Noise만</td>
+</tr>
+<tr>
+<td><code>분류2_소</code></td>
+<td>세부 기술 1~3개, 중요한 것부터, <code>|</code> 구분(영문 용어 위주)</td>
+<td>금지</td>
+</tr>
+<tr>
+<td><code>청구유형</code></td>
+<td><code>구조</code> / <code>방법</code> / <code>장치</code> / <code>시스템</code> / <code>조성물</code> / <code>SW</code> 중 1개 — 청구항 1 기준(§0-2)</td>
+<td>금지</td>
+</tr>
+<tr>
+<td><code>특징</code></td>
+<td>원문을 읽고 뽑은 핵심 사상 · 차별점, 한국어 한 문장 <strong>90자 이내</strong></td>
+<td>금지</td>
+</tr>
+<tr>
+<td><code>분류근거</code></td>
+<td>이 분류를 정한 이유를 기술 용어로, 한국어 한 문장 <strong>60자 이내</strong>. 가이드 절 번호(§…) 쓰지 않음</td>
+<td>금지</td>
+</tr>
+<tr>
+<td><code>키워드</code></td>
+<td>영문 5~8개, <code>,</code> 구분. 표준 풀(§2-2) 우선, 분류2_대 · 분류2_중 이름과 같은 말은 빼기</td>
+<td>금지</td>
+</tr>
+<tr>
+<td><code>확신도</code></td>
+<td><code>H</code> / <code>M</code> / <code>L</code> 한 글자(§0-5)</td>
+<td>금지</td>
+</tr>
+<tr>
+<td><code>신규라벨후보</code></td>
+<td>보통 <code>""</code>. 분류2_중을 <code>기타 (…)</code>로 적었을 때 표준에 없는 개념 이름(영문 2~4단어)</td>
+<td>보통 공란</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>출원인 · 출원번호(별도 키) · 순서 · 요약 · 청구항 요약 · CPC 문장은 출력하지 않는다.</li>
+<li>WINTELIPS 메모(200자)는 자동화가 특징 · 분류2_소 등을 이어 붙여 만든다. 메모 문장을 따로 쓰지 말고 각 칸의 글자 수만 지킨다.</li>
+</ul>
+<p><strong>출력 직전 점검</strong></p>
+<pre><code>[ ] 객체마다 키가 정확히 12개, 위 순서, 첫 키 skey
+[ ] skey가 이번 skey 목록의 값과 글자 그대로 같은가(공개번호 US2026… 아님)
+[ ] 분류2_중이 압축표 A의 '그 대분류 줄'에 글자 그대로 있는가 — 없으면 표준값으로 고치거나 기타 (…) + 신규라벨후보
+[ ] 분류2_대=Device이면 소자 타입이 청구 대상 그 자체인가(응용 예시로만 나오면 공정 도메인으로)
+[ ] Other · Noise이면 분류2_중 = &quot;&quot;
+[ ] 분류1_부에 분류2 값(Parts · MI · Pkg 등)이 없는가
+[ ] 청구유형이 청구항 1과 맞는가(방법 청구인데 분류1_주=Device이면 다시 보기 — §1-4)
+[ ] 특징 90자 · 분류근거 60자 이내, 확신도 H/M/L 한 글자
+[ ] 공란은 &quot;&quot; (null 금지), 전체가 유효한 JSON 배열
+</code></pre>
+<hr />
+<h2>D. 입력 소스와 식별자</h2>
+<ul>
+<li>노트북 소스 = 이 가이드 + 특허 1건당 원문 1개(+ 있으면 메타데이터 JSONL 1개). 원문은 다음 중 하나다.
+  1. <strong>GitHub Pages 정적 HTML</strong> — <code>https://sangyoonlee1203.github.io/patent-text-links/p/&lt;공개YYMM&gt;/&lt;출원번호8자리&gt;.html</code> (2026-12-03 공개분부터)
+  2. <strong>원문 Markdown 파일</strong> — <code>&lt;출원번호8자리&gt;_&lt;공보번호&gt;.md</code> (PC에서 파일로 올릴 때. 함께 첨부되는 '00 소스 규약' 문서를 따른다)
+  3. 구글 문서(2026-11-26 공개분까지) · Justia · Google Patents 페이지(옛 연도분)</li>
+<li>1 · 2의 절 이름: <code>서지정보</code> / <code>요약 (Abstract)</code> / <code>청구항 (Claims)</code> / <code>발명의 상세한 설명 (Description)</code>.</li>
+<li><code>청구항</code> → 분류1_주 · 분류1_부 · 청구유형의 근거(청구항 1 우선, 다른 독립항은 분류1_부)</li>
+<li><code>발명의 상세한 설명</code> → 분류2(발명 사상 · 배경 · 과제) · 특징의 근거</li>
+<li><code>서지정보</code>의 CPC → 분류2 교차 확인(맨 앞 CPC 우선, 청구항과 충돌하면 청구항 우선 — §4-5)</li>
+<li><strong>skey = 서지정보의 출원번호</strong> <code>NN/NNNNNN</code> (예 <code>19/221336</code>). Justia · Google Patents의 "Application Number 19/722,220"은 쉼표를 빼고 <code>19/722220</code>. 공개번호(<code>US20260128258A1</code>)는 skey가 아니다(§0-2-2).</li>
+<li>메타데이터 JSONL(WINTELIPS AI 요약 · CPC)은 있을 수도 없을 수도 있다. 있으면 skey가 같은 줄만 참고하고, 원문과 다르면 원문이 우선이다. 없다는 이유만으로 확신도를 낮추지 않는다.</li>
+<li>출력 건수 = 이번 skey 목록의 특허 수(가이드 · 메타데이터 제외).</li>
+</ul>
+<hr />
+<h1>반도체 기술분류 표준 마스터 가이드 v9.2 (본문)</h1>
+<blockquote>
+<p><strong>용도</strong>: NotebookLM 등 LLM 채팅 환경에 소스로 첨부해, 자동화가 보내는 질문("이번 skey 목록 분석")에 JSON 배열로 답하게 하는 자족형 가이드.</p>
+<p><strong>기반</strong>: 글로벌 반도체 설비사 특허 동향 + IRDS 로드맵 + CPC 공식 분류 + 4,771건 분류 통계(v5) + 2026-05 공개 218건 검증(v6) + 2026 상반기 1,609건(v9) + '21.1~'26.11 분류 위반 284건 재분류 · '26.12 첫 주 75건(v9.2). 판 변경 이력은 부록 H.</p>
+</blockquote>
+<hr />
+<h2>🎯 핵심 작업 지시 (TL;DR)</h2>
+<pre><code>1. 이번 skey 목록의 특허마다 그 특허의 원문(D)을 읽는다. 다른 특허 내용을 섞지 않는다.
+2. 원문 청구항 1의 청구 대상으로 분류1_주 · 청구유형을 정한다 (§1 · §1-4).
+   다른 카테고리 독립항이 있으면 분류1_부 (§1-1-1 · §4-7-2-a).
+3. 분류2_대를 정한다 (§4 STEP B · §4-6 terminal action · §4-7 사상 우선 · §2-1-3 Parts 경계 · §1-4 Device).
+4. 분류2_중은 맨 앞 압축표 A의 그 대분류 줄에서만 고른다.
+   맞는 값이 없으면 `기타 (&lt;대분류&gt;)` + 신규라벨후보 (§0-4).
+5. 분류2_소 · 특징 · 분류근거 · 키워드 · 확신도를 §0-2 규칙대로 쓴다.
+6. 출력 직전 점검(C) → ```json 코드블록 하나에 JSON 배열만 출력한다.
+</code></pre>
+<p><strong>중요</strong>: 질문이 형식 · 기준을 따로 묻지 않는 한 위 절차를 그대로 수행하고, 가이드 내용을 되묻거나 요약 보고하지 않는다.</p>
+<h3>🛡️ 환각 방지 규칙</h3>
+<p><strong>[1] 예시는 예시일 뿐</strong> — §6 예시의 skey(<code>YY/100001</code> 등)는 가상 더미다. §1-4 · §4-5 · §4-6 사례표의 실제 출원번호도 판정 연습용 기록이다. 그 결과를 베끼지 말고 첨부 원문을 직접 읽어 분류한다.</p>
+<p><strong>[2] 원문 우선</strong> — 판단 근거는 그 특허의 원문(청구항 · 상세한 설명 · 서지정보 CPC)이다. AI 요약 · 메타데이터는 참고만 하고, 원문과 다르면 원문을 따른다.</p>
+<p><strong>[3] 건수 일치</strong> — 출력 객체 수 = 이번 skey 목록의 특허 수. 원문이 열리지 않는 특허도 서지정보 · 요약 · 청구항으로 할 수 있는 만큼 분류하고 확신도를 <code>L</code>로 둔다.</p>
+<hr />
+<h2>0. 입력 &amp; 출력 규약</h2>
+<h3>0-1. 입력 (자세한 것은 맨 앞 D)</h3>
+<table>
+<thead>
+<tr>
+<th>원문 부분</th>
+<th>쓰는 곳</th>
+<th>우선순위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>청구항 (Claims)</code> — 청구항 1</td>
+<td>분류1_주 · 청구유형</td>
+<td><strong>최우선</strong>. 청구 대상(구조/방법/장치…)은 반드시 여기서</td>
+</tr>
+<tr>
+<td><code>청구항</code> — 다른 독립항</td>
+<td>분류1_부</td>
+<td>§1-1-1 · §4-7-2-a</td>
+</tr>
+<tr>
+<td><code>발명의 상세한 설명</code> · <code>요약</code></td>
+<td>분류2(발명 사상 · 배경 · 과제 · 효과), 특징</td>
+<td>분류2 주 근거</td>
+</tr>
+<tr>
+<td><code>서지정보</code> CPC (또는 메타데이터 <code>Current CPC All</code>)</td>
+<td>분류2 교차 확인</td>
+<td>맨 앞 CPC 우선, 청구항과 충돌하면 청구항 우선(§4-5)</td>
+</tr>
+<tr>
+<td>메타데이터 AI 요약(있으면)</td>
+<td>참고</td>
+<td>원문과 다르면 원문</td>
+</tr>
+<tr>
+<td>출원인 · 출원일 · 공개일</td>
+<td>참고만</td>
+<td>출력하지 않음</td>
+</tr>
+</tbody>
+</table>
+<p><strong>청구항 처리 원칙</strong>: 살아 있는(취소되지 않은) 독립항 중 청구항 1(또는 첫 유효 독립항)이 분류1의 최우선 근거다. 종속항은 분류1_부 · 분류2_소 결정에 참고한다.</p>
+<h3>0-2. 출력 열 정의 (12개 — 순서는 맨 앞 C)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>키</th>
+<th>값 형식</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>skey</code></td>
+<td>출원번호 <code>NN/NNNNNN</code> — 이번 skey 목록의 값 문자 그대로(공란 금지)</td>
+<td><code>19/420533</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>분류1_주</code></td>
+<td>Device / Process / Equipment / SW / Material / Other (공란 금지)</td>
+<td><code>Process</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>분류1_부</code></td>
+<td>위와 같은 값 또는 <code>""</code>. 분류2 값 금지</td>
+<td><code>Material</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>분류2_대</code></td>
+<td>Litho / Etch / Depo / CMP / Clean / IMP / Pkg / MI / Parts / Facility / Other / Noise / Device(§1-4)</td>
+<td><code>Depo</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>분류2_중</code></td>
+<td>압축표 A의 그 대분류 줄 값 글자 그대로. Other · Noise면 <code>""</code></td>
+<td><code>ALD</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>분류2_소</code></td>
+<td>세부 기술 1~3개, 중요한 것부터, <code>|</code> 구분</td>
+<td><code>Area-Selective ALD | Inhibitor-based</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>청구유형</code></td>
+<td>구조 / 방법 / 장치 / 시스템 / 조성물 / SW</td>
+<td><code>방법</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>특징</code></td>
+<td>한국어 한 문장 90자 이내</td>
+<td><code>억제 물질로 리세스 상부를 막은 뒤 ALD로 수직 영역별 선택 증착</code></td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>분류근거</code></td>
+<td>한국어 한 문장 60자 이내</td>
+<td><code>청구항 1이 억제제 기반 원자층 선택 증착 방법</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>키워드</code></td>
+<td>영문 5~8개, <code>,</code> 구분</td>
+<td><code>area-selective deposition, inhibitor, SAM, recess, precursor</code></td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>확신도</code></td>
+<td><code>H</code> / <code>M</code> / <code>L</code></td>
+<td><code>H</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>신규라벨후보</code></td>
+<td>보통 <code>""</code> (§0-4)</td>
+<td><code>""</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>언어</strong>: 특징 · 분류근거 · 청구유형은 한국어. 분류 라벨(분류1_* · 분류2_*) · 키워드 · 신규라벨후보는 영문(분류2_소는 영문 용어 위주, 고유 표현은 한글 허용).</p>
+<h4>열별 작성 규칙</h4>
+<p><strong><code>분류2_소</code></strong> — 통계 대상이 아닌 세부 기술 메모. <strong>최대 3개, 가장 중요한 것부터</strong> 적는다(메모가 넘치면 뒤에서부터 잘린다). 분류2_중과 같은 말을 되풀이하지 않는다. Device(§1-4 규칙 2)일 때는 공정 쪽 내용을 맨 앞에 둔다(예 <code>Epitaxy | 3D NAND Vertical Channel</code>). Parts일 때 공정 지향 태그(<code>Etch-oriented</code> 등)는 3개 안에 들어갈 때만 둔다.</p>
+<p><strong><code>청구유형</code></strong> — 청구항 1(첫 유효 독립항)의 형식 한 단어. 분류1_주와 별개로 '청구항이 무엇의 꼴인가'만 적는다.</p>
+<table>
+<thead>
+<tr>
+<th>청구항 1 첫머리</th>
+<th>청구유형</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A semiconductor device / structure / package / memory cell / substrate comprising …</td>
+<td><code>구조</code></td>
+</tr>
+<tr>
+<td>A method (of / for / comprising) … — 데이터 처리만인 방법도 여기</td>
+<td><code>방법</code></td>
+</tr>
+<tr>
+<td>An apparatus / chamber / tool / chuck / showerhead / module comprising …</td>
+<td><code>장치</code></td>
+</tr>
+<tr>
+<td>A system comprising …</td>
+<td><code>시스템</code></td>
+</tr>
+<tr>
+<td>A composition / precursor / slurry / photoresist / film material …</td>
+<td><code>조성물</code></td>
+</tr>
+<tr>
+<td>A non-transitory computer-readable medium / computer program product …</td>
+<td><code>SW</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>청구유형이 <code>방법</code>인데 분류1_주를 <code>Device</code>로 적었다면 다시 본다 — 소자를 만드는 방법은 <code>Process</code> / <code>Device</code>(§1-4 규칙 1).</li>
+<li>청구유형이 <code>구조</code>이면 분류1_주는 보통 <code>Device</code>(조성물 · 재료 구조면 <code>Material</code>).</li>
+</ul>
+<p><strong><code>특징</code></strong> — 원문을 읽은 사람만 쓸 수 있는 <strong>핵심 사상 · 차별점</strong>을 한 문장으로. 무엇을 어떻게 바꿔 무엇을 얻는지. 90자 이내. '신규' · '최초' 같은 평가어와 출원인 이름은 쓰지 않는다.</p>
+<p><strong><code>분류근거</code></strong> — <strong>이 분류를 정한 이유</strong>를 기술 용어로 한 문장, 60자 이내. 청구 대상 · 발명 사상 · 결정적 단서를 적는다. 가이드 절 번호나 "§2-1-3에 따라 일치" 같은 가이드 내부 말은 쓰지 않는다. CPC와 청구항이 어긋났으면 짧게 적는다.
+- 좋음: <code>오버레이 계측 타겟 구조 청구, DRAM은 적용 예시</code> · <code>청구 방법이 오정렬 층 식별로 끝나는 계측</code> · <code>배경 전부 식각 균일도인 상부전극 → 식각</code>
+- 나쁨: <code>§2-1-3에 따라 Parts</code> · <code>청구항·요약·CPC 3개 모두 일치</code> · <code>가이드 규칙 적용</code></p>
+<p><strong><code>키워드</code></strong> — 검색용 영문 5~8개(§2-2 표준 풀 우선, §3-2 정규화). 분류2_대 · 분류2_중 이름과 같은 말(예 분류2_중=<code>ALD</code>일 때 <code>ALD</code>, 분류2_대=Depo일 때 <code>depo</code>)은 넣지 않는다. 대신 연상되는 <strong>다른 도메인</strong>(예 MI로 분류한 접합 검사에 <code>hybrid bonding</code>)과 구체 소재 · 구조 · 기법을 넣는다.</p>
+<h3>0-2-1. 허용값 강제 규칙</h3>
+<ol>
+<li><strong>분류1_주 · 분류1_부</strong> — 분류1 값(Device · Process · Equipment · SW · Material · Other)만. 분류1_부는 공란 가능. 분류2 값(<code>Pkg</code> · <code>MI</code> · <code>Parts</code> · <code>Litho</code> · <code>Etch</code> · <code>Depo</code> · <code>Clean</code> · <code>CMP</code> · <code>IMP</code> · <code>Facility</code> · <code>Noise</code>)은 어느 칸에도 금지.
+   - SW 계측 특허: 분류1_주=<code>SW</code>, 분류1_부=<code>Process</code> 또는 공란, 계측 성격은 분류2_대=<code>MI</code>로만. <code>SW / MI</code>는 위반.
+   - 설비 부품 특허: 분류1_부에 <code>Parts</code>를 쓰지 않는다(부품 성격은 분류2_대=<code>Parts</code>로만).</li>
+<li><strong>분류2_대</strong> — 압축표 A의 12개 값(+ Device). 분류1 값(<code>Process</code> · <code>Equipment</code> · <code>SW</code> · <code>Material</code>)은 금지. 반도체와 관계없는 특허(이차전지 바인더 · 의약 등)는 <code>Noise</code>. <code>Device</code>는 §1-4 규칙 2일 때만.</li>
+<li><strong>분류2_중</strong> — 압축표 A의 그 대분류 줄 값만, 글자 그대로. <strong>Other · Noise는 <code>""</code></strong> — <code>기타 (Other)</code> · <code>기타 (Noise)</code>라고 쓰지 않는다. 맞는 값이 없으면 <code>기타 (&lt;대분류&gt;)</code> + 신규라벨후보. 잘못 쓰기 쉬운 값은 B 표.</li>
+</ol>
+<h3>0-2-2. skey(출원번호) 확인 규칙 — 공개번호와 헷갈리지 않기</h3>
+<table>
+<thead>
+<tr>
+<th>구분</th>
+<th>형식 예시</th>
+<th>어디에 있나</th>
+<th>사용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>공개번호 (Publication number)</td>
+<td><code>US20260128258A1</code>, <code>US2026/0128258</code></td>
+<td>제목 · 상단 큰 글씨 · 문헌번호</td>
+<td>❌ skey 아님</td>
+</tr>
+<tr>
+<td>출원번호 (Application number)</td>
+<td><code>19/371,814</code>, <code>US 19/371,814</code></td>
+<td>서지정보 <code>출원번호</code> · Application number</td>
+<td>✅ skey</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>국가 접두(US) · 쉼표 · 공백을 빼고 <code>NN/NNNNNN</code>만 남긴다: <code>US:19/371,814</code> → <code>19/371814</code>.</li>
+<li>질문에 이번 skey 목록이 있으면 <strong>그 값을 그대로</strong> 쓴다(원문에서 다시 만들지 않는다).</li>
+<li>자가 점검: skey가 <code>US</code>나 <code>2026</code>으로 시작하면 공개번호를 잘못 잡은 것이다.</li>
+</ul>
+<h3>0-3. JSON 출력 규약</h3>
+<p>분석 결과는 ```json 코드블록 하나로 감싼 <strong>JSON 배열</strong>로 출력한다.</p>
+<ol>
+<li>최상위는 배열(<code>[ … ]</code>), 특허 1건 = 객체 1개</li>
+<li>각 객체는 <strong>12개 키</strong>, 맨 앞 C의 순서 그대로</li>
+<li>모든 값은 문자열. 공란은 <code>""</code> (<code>null</code> 금지)</li>
+<li>공란 금지 키: <code>skey</code> · <code>분류1_주</code> · <code>분류2_대</code> · <code>분류2_소</code> · <code>청구유형</code> · <code>특징</code> · <code>분류근거</code> · <code>키워드</code> · <code>확신도</code> (분류2_중은 Other/Noise만 공란)</li>
+<li>출원인 · 출원번호(별도 키) · 순서 · Pain_Point · 해결수단 · 대표청구항_요약 · CPC_매칭 · 기술백서_챕터 · 대표키워드 키는 넣지 않는다(v9.2 폐지)</li>
+<li>문자열 안 큰따옴표는 <code>\"</code>(또는 작은따옴표로), 백슬래시는 <code>\\</code>, 줄바꿈 금지</li>
+<li>마지막 객체 뒤 쉼표 금지 — <code>json.loads</code>로 읽히는 유효한 JSON</li>
+<li>코드블록 밖에는 아무 글도 쓰지 않는다</li>
+</ol>
+<h4>출력 예시 (형식 참고용 — 값은 가상)</h4>
+<pre><code class="language-json">[
+  {
+    &quot;skey&quot;: &quot;YY/100001&quot;,
+    &quot;분류1_주&quot;: &quot;Process&quot;,
+    &quot;분류1_부&quot;: &quot;Material&quot;,
+    &quot;분류2_대&quot;: &quot;Depo&quot;,
+    &quot;분류2_중&quot;: &quot;ALD&quot;,
+    &quot;분류2_소&quot;: &quot;Area-Selective ALD | Inhibitor-based ALD&quot;,
+    &quot;청구유형&quot;: &quot;방법&quot;,
+    &quot;특징&quot;: &quot;억제 물질로 리세스 상부를 막은 뒤 ALD를 돌려 수직 영역별로 선택 증착&quot;,
+    &quot;분류근거&quot;: &quot;청구항 1이 억제제 기반 원자층 선택 증착 방법&quot;,
+    &quot;키워드&quot;: &quot;area-selective deposition, inhibitor, SAM, recess, precursor&quot;,
+    &quot;확신도&quot;: &quot;H&quot;,
+    &quot;신규라벨후보&quot;: &quot;&quot;
+  }
+]
+</code></pre>
+<h4>후속 엑셀 변환 (참고 — 자동화 쪽)</h4>
+<pre><code class="language-python">import json, pandas as pd
+COLS = [&quot;skey&quot;,&quot;분류1_주&quot;,&quot;분류1_부&quot;,&quot;분류2_대&quot;,&quot;분류2_중&quot;,&quot;분류2_소&quot;,
+        &quot;청구유형&quot;,&quot;특징&quot;,&quot;분류근거&quot;,&quot;키워드&quot;,&quot;확신도&quot;,&quot;신규라벨후보&quot;]
+data = json.loads(open(&quot;batch_result.json&quot;, encoding=&quot;utf-8&quot;).read())
+pd.DataFrame(data)[COLS].to_excel(&quot;batch_result.xlsx&quot;, index=False)   # skey로 원본 목록과 병합
+</code></pre>
+<h3>0-4. 신규라벨후보 작성 규칙 (v9.2 — 기술백서_챕터 자리)</h3>
+<ul>
+<li><strong>보통은 <code>""</code></strong> 이다. 표준 중분류로 분류할 수 있으면 비운다.</li>
+<li>분류2_중을 <code>기타 (&lt;대분류&gt;)</code>로 적었을 때는 <strong>반드시</strong> 채운다 — 이 특허의 기술군을 다음 판 분류체계에 넣는다면 붙일 이름을 영문 2~4단어로(예 <code>Temporary Bonding/Debonding</code>, <code>Wafer Track Module</code>).</li>
+<li>기존 표준값의 다른 이름(B 표의 왼쪽 값)을 신규라벨후보로 쓰지 않는다 — 그런 경우는 표준값을 고른다.</li>
+<li>Other · Noise는 비운다(분류체계 밖이므로).</li>
+<li>신규라벨후보가 모이면 다음 판(v9.3)에서 표준 중분류 추가를 검토한다.</li>
+</ul>
+<h3>0-5. 확신도 (H / M / L) 판정 기준</h3>
+<p>세 근거 = ① 청구항(청구항 1 청구 대상 · 신규성), ② 발명 사상(배경 · 과제 · 효과), ③ CPC 메인.</p>
+<table>
+<thead>
+<tr>
+<th>상황</th>
+<th>확신도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>세 근거가 같은 도메인을 가리킴</td>
+<td><code>H</code></td>
+</tr>
+<tr>
+<td>청구항 · 사상은 일치하나 CPC가 다른 도메인(혼선), 또는 사상과 적용처가 갈려 하나를 골랐음</td>
+<td><code>M</code></td>
+</tr>
+<tr>
+<td>근거가 빈약하거나 청구항이 모호, 원문을 일부만 읽음, 체계 경계가 애매해 판단이 갈림</td>
+<td><code>L</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>M</code> · <code>L</code>이면 그 이유를 <code>분류근거</code>에 짧게 담는다(예 <code>CPC는 코팅이나 청구 대상은 챔버 고정구</code>).</li>
+<li>CPC나 AI 요약이 없다는 이유만으로 낮추지 않는다. <code>L</code>은 사람이 다시 볼 건이다.</li>
+</ul>
+<h3>0-6. 기존 분류 라벨 호환 표</h3>
+<blockquote>
+<p>4,771건 기존 데이터셋의 <code>사용자태그</code> 열(이전 AI 분류 도구)은 <strong>참고는 하되 무조건 신뢰하지 않는다</strong>.</p>
+</blockquote>
+<ul>
+<li>분류1: <code>설비</code>→<code>Equipment</code>, <code>공정</code>→<code>Process</code>, <code>SW</code>→<code>SW</code>, <code>디바이스</code>→<code>Device</code>, <code>기타</code>→<code>Other</code>, <code>소재</code>→<code>Material</code></li>
+<li>분류2: <code>DEPO</code>→<code>Depo</code>, <code>ETCH</code>→<code>Etch</code>, <code>MI</code>→<code>MI</code>, <code>Platform</code> · 구 <code>Infra</code>→<code>Parts</code>(설비 안 부품) 또는 <code>Facility</code>(팹 유틸), <code>Photo</code>→<code>Litho</code>, <code>Package</code>→<code>Pkg</code>, <code>CMP</code>→<code>CMP</code>, <code>Clean</code>→<code>Clean</code>, <code>etc</code>/<code>error</code>→(폐지, §1-4)</li>
+<li>출력에는 v9.2 표준 라벨만 쓴다. 옛 라벨이 §4-5 · §4-6 규칙에 어긋나면 v9.2 규칙을 따른다.</li>
+</ul>
+<hr />
+<h2>1. 분류 1 — 기술 속성 (6대 분야)</h2>
+<blockquote>
+<p><strong>v4.0 변경</strong>: 기존 5대 속성(Device/Process/Equipment/Material/Other)에 <strong>SW(Software/Algorithm/Control Logic)</strong> 카테고리를 신설하여 6대 속성으로 확장. 알고리즘·ML 모델·제어 로직 자체를 청구하는 특허가 강제로 Process나 Equipment로 잘못 분류되는 문제 해소.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>풀네임 (출력값)</th>
+<th>정의</th>
+<th>독립항 판단 키</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Device</strong></td>
+<td>반도체 구조·형상·동작 원리를 '결과물 구조체'로 청구</td>
+<td>"a semiconductor device", "a transistor", "a memory cell", "a structure comprising"</td>
+</tr>
+<tr>
+<td><strong>Process</strong></td>
+<td>물리·화학적 처리의 절차·시퀀스·레시피를 청구</td>
+<td>"a method comprising: [etching / depositing / exposing / cleaning / polishing / implanting]"</td>
+</tr>
+<tr>
+<td><strong>Equipment</strong></td>
+<td>하드웨어·챔버·부품·광학계·물리적 구성요소를 청구</td>
+<td>"an apparatus", "a system", "a tool", "a chamber comprising [physical components]"</td>
+</tr>
+<tr>
+<td><strong>Material</strong></td>
+<td>투입 원자재·화학물질의 조성·구조·특성을 청구</td>
+<td>"a composition", "a precursor", "a slurry", "a photoresist comprising"</td>
+</tr>
+<tr>
+<td><strong>SW</strong></td>
+<td>소프트웨어·알고리즘·제어 로직·ML 모델 자체를 청구 (물리적 공정 단계 없음)</td>
+<td>"a computer program product", "a non-transitory computer-readable medium", "a system comprising one or more processing circuitries configured to: [analyze / generate / determine / classify / predict]"</td>
+</tr>
+<tr>
+<td><strong>Other</strong></td>
+<td>위 5개 어디에도 해당하지 않음</td>
+<td>섹션 5 참조</td>
+</tr>
+</tbody>
+</table>
+<h3>1-1. 분류1_주 / 분류1_부 작성 의무화 규칙</h3>
+<blockquote>
+<p><strong>v4.0 강화</strong>: <code>분류1_주</code>는 <strong>반드시</strong> 입력 (공란 금지). 독립항 1의 주어(grammatical subject)에 따라 1차 결정.</p>
+<p><strong>v4.2 강화</strong>: 분류1_주·분류1_부 <strong>양쪽 모두 분류1 6대 값(Device/Process/Equipment/SW/Material/Other)만 허용</strong>. "Pkg", "MI" 등 분류2_대 도메인 값을 분류1에 기재 금지 (§0-2-1 참조).</p>
+</blockquote>
+<p><strong>작성 원칙</strong>:
+1. <strong>분류1_주</strong>: 독립항 1의 주어를 식별하여 결정. 공란 절대 금지. 6대 값 중 하나.
+2. <strong>분류1_부</strong>: 청구항이 다루는 보조 속성. 단일 속성이면 공란. 6대 값 중 하나 또는 공란.
+3. <strong>두 속성이 동등하게 중요한 경우</strong>: 분류1_주 = 청구항 1 주어 / 분류1_부 = 다른 속성 (둘 다 분류1 6대 값에서 선택)</p>
+<blockquote>
+<p>🆕 <strong>(v8.2) 분류1_주 SW 우선 타이브레이커</strong>: 계측·검사 <strong>알고리즘</strong>, <code>computer program</code>, <code>non-transitory medium</code>, <code>controller programmed to [analyze/determine/...]</code> 청구항이 장치 형태(system/apparatus)와 섞여 있어 <strong>SW냐 Equipment냐 모호하면 → SW를 우선</strong>한다. (동일 특허를 재분석할 때 분류1_주가 SW↔Equipment로 흔들리는 것을 방지. 데이터 처리·연산이 발명의 본질이면 장치 외형이 있어도 SW.)</p>
+<p>🆕 <strong>(v8.2) SW + 계측(MI) 케이스 규칙</strong>: 분류1_주=<code>SW</code>인 특허가 계측·검사 성격일 때:
+- 분류1_주 = <code>SW</code>, <strong>분류1_부 = <code>Process</code> 또는 공란</strong>
+- 계측이라는 성격은 <strong>분류2_대 = <code>MI</code>로만</strong> 표현
+- <strong>분류1_부에 <code>MI</code>·<code>Pkg</code> 등 분류2 값을 적는 것은 금지</strong>(§0-2-1). 예: 올바름 <code>SW / Process / … / MI</code>, 위반 <code>SW / MI / …</code>
+- 이유: 분류1(무엇을 청구하는가)과 분류2(어느 기술 도메인인가)는 별개 축이므로, 계측은 도메인(분류2_대=MI)이지 청구 카테고리(분류1)가 아니다.</p>
+</blockquote>
+<h3>1-1-1. 🆕 다중 독립항 분류1_부 처리 룰 (v4.2 신설)</h3>
+<blockquote>
+<p><strong>배경</strong>: 한 특허에 카테고리가 다른 독립항이 여러 개 존재하는 경우(예: Claim 1=structure, Claim 13=method, Claim 18=system) 분류1_부를 어떻게 결정할지 명문화한다.</p>
+</blockquote>
+<p><strong>원칙</strong>:
+- <strong>분류1_주</strong>: 항상 Claim 1(또는 유효 첫 독립항)의 주어 카테고리
+- <strong>분류1_부</strong>: Claim 1과 <strong>카테고리가 다른</strong> 추가 독립항이 존재하면 그 카테고리. 모든 독립항이 동일 카테고리면 공란.</p>
+<p><strong>구체 패턴</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>청구항 구성</th>
+<th>분류1_주</th>
+<th>분류1_부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claim 1 = structure (Device) 만 존재</td>
+<td><code>Device</code></td>
+<td>(공란)</td>
+</tr>
+<tr>
+<td>Claim 1 = method (Process) + Claim N = apparatus (Equipment)</td>
+<td><code>Process</code></td>
+<td><code>Equipment</code></td>
+</tr>
+<tr>
+<td>Claim 1 = structure (Device) + Claim N = method (Process) + Claim M = system (Equipment)</td>
+<td><code>Device</code></td>
+<td><code>Process</code> (가장 본질적인 다른 카테고리)</td>
+</tr>
+<tr>
+<td>Claim 1 = method (SW: 모든 단계 데이터 처리) + Claim N = system (SW: processing circuitries)</td>
+<td><code>SW</code></td>
+<td>(공란 — 동일 SW 카테고리)</td>
+</tr>
+<tr>
+<td>🆕 Claim 1 = 계측 알고리즘 (SW) + 검사 대상이 오버레이/결함/위치</td>
+<td><code>SW</code></td>
+<td><code>Process</code> 또는 (공란) — <strong><code>MI</code>는 분류1_부에 쓰지 말 것</strong>, 분류2_대=<code>MI</code>로 표현</td>
+</tr>
+<tr>
+<td>Claim 1 = composition (Material) + Claim N = method using composition (Process)</td>
+<td><code>Material</code></td>
+<td><code>Process</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>예시 — #58 X선 Moiré 다층 본딩 정렬 검사</strong>:
+- Claim 1: "A semiconductor structure comprising… bonded together in a multi-layer stack… alignment sections along X-ray paths" → Device
+- Claim 13: "A method for multi-layer alignment… directing X-rays… identifying a misaligned layer" → Process
+- Claim 18: "A system for multi-layer alignment… an X-ray imager configured to: direct X-rays… identify" → Equipment</p>
+<p>→ <strong>분류1_주=<code>Device</code>, 분류1_부=<code>Process</code></strong> (Claim 13의 method가 발명의 본질적 행위를 가장 잘 표현하므로 Process 우선; Equipment는 Process의 구현 형태이므로 부차적)</p>
+<p><strong>중요</strong>: 분류1_부에 <code>Pkg</code> 같은 분류2 값을 기재하는 것은 <strong>금지</strong> (§0-2-1). 측정 대상 도메인(Pkg)은 분류2_대에서 표현하고, 분류1_부에는 "어떤 카테고리의 청구항인가"만 적는다.</p>
+<h3>1-2. SW 카테고리 판별 키 (상세)</h3>
+<p>다음 중 <strong>하나 이상</strong> 해당 시 SW로 분류:</p>
+<ul>
+<li>독립항 주어가 <code>a computer program product</code></li>
+<li>독립항 주어가 <code>a non-transitory computer-readable medium storing instructions/program</code></li>
+<li>독립항 주어가 <code>a system comprising one or more processing circuitries configured to: [analyze / generate / determine / classify / predict]</code></li>
+<li>독립항이 <strong>물리적 공정 단계 없이</strong> 데이터 처리·신호 분석·이미지 분석·ML 모델·제어 알고리즘 자체를 청구</li>
+</ul>
+<p><strong>SW 분류1_주 / 분류1_부 결정 패턴</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>청구항 성격</th>
+<th>분류1_주</th>
+<th>분류1_부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>계측·검사 알고리즘 (computer program product / processing circuitries)</td>
+<td>SW</td>
+<td>Process 또는 공란 (계측은 분류2_대=MI)</td>
+</tr>
+<tr>
+<td>가상 계측·디지털 트윈·ML 기반 공정 제어</td>
+<td>SW</td>
+<td>Equipment 또는 Process</td>
+</tr>
+<tr>
+<td>챔버 진단·점화·매칭 알고리즘</td>
+<td>SW</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td>반복 학습 제어(ILC)·베이지안 최적화</td>
+<td>SW</td>
+<td>Equipment 또는 Process</td>
+</tr>
+<tr>
+<td>AI 결함 분류·예지 보전</td>
+<td>SW</td>
+<td>Process 또는 공란</td>
+</tr>
+<tr>
+<td>학습 모델 기반 챔버 부품 보상</td>
+<td>SW</td>
+<td>Equipment</td>
+</tr>
+</tbody>
+</table>
+<h3>1-3. 복합 분류 표기 규칙 (주분류 / 부분류)</h3>
+<table>
+<thead>
+<tr>
+<th>상황</th>
+<th>분류1_주</th>
+<th>분류1_부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>특정 전구체를 사용하는 ALD 방법</td>
+<td>Process</td>
+<td>Material</td>
+</tr>
+<tr>
+<td>SAM 억제 메커니즘 조성물</td>
+<td>Material</td>
+<td>Process</td>
+</tr>
+<tr>
+<td>AI 기반 챔버 디지털 트윈 + 레시피 제어</td>
+<td>SW</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td>GAA 나노시트 구조체 자체</td>
+<td>Device</td>
+<td>(공란)</td>
+</tr>
+<tr>
+<td>특정 가스를 쓰는 식각 <strong>챔버</strong></td>
+<td>Equipment</td>
+<td>Process</td>
+</tr>
+<tr>
+<td>특정 가스를 쓰는 식각 <strong>방법</strong></td>
+<td>Process</td>
+<td>Material</td>
+</tr>
+<tr>
+<td>단순 공정 방법 (부분류 없음)</td>
+<td>Process</td>
+<td>(공란)</td>
+</tr>
+<tr>
+<td>CMP 와전류 신호 보정 알고리즘</td>
+<td>SW</td>
+<td>Process</td>
+</tr>
+<tr>
+<td>SEM 결함 분류 ML 모델</td>
+<td>SW</td>
+<td>Process 또는 공란</td>
+</tr>
+<tr>
+<td>챔버 진단용 RF 점화 판정 알고리즘</td>
+<td>SW</td>
+<td>Equipment</td>
+</tr>
+</tbody>
+</table>
+<p><strong>판별 원칙</strong>: 독립항 1의 주어(subject)가 최우선. 주어가 apparatus/system/tool이면서 <strong>물리 부품</strong>이 핵심이면 Equipment, <strong>알고리즘/제어 로직</strong>이 핵심이면 SW.</p>
+<h3>1-4. Device 규칙 — 분류1_주 · 소자 타입 (v9.2 정리)</h3>
+<blockquote>
+<p><strong>배경(v9.2)</strong>: v9.1 §1-4는 "분류1_주가 Device면 분류2_중은 소자 타입"이라고 하면서 "분류2_대는 Device 또는 Depo/Etch/Pkg"도 허용했다. 그래서 LLM이 분류2_대를 Pkg로 고른 뒤 Pkg 중분류(Chiplet/3D IC)를 붙여 규칙 위반이 됐다('21.1~'26.11 위반 284건 중 228건). 청구항을 확인해 보니 228건 중 221건은 청구항 1이 구조 청구였고, 소자 타입(DRAM 등)이 청구 대상 그 자체인 것은 25건뿐이었다. 나머지는 패키지 · 배선 · 콘택 · 계측 타겟 · 접합 구조처럼 소자 타입이 없는 일반 구조였고, 요약의 DRAM · NAND는 대부분 "~에 적용될 수 있다"는 응용 예시였다.</p>
+</blockquote>
+<p><strong>규칙 1 — 분류1_주는 대표청구항(청구항 1)의 청구 대상으로 정한다.</strong>
+- 구조 · 소자를 청구하면 <code>Device</code>.
+- 소자를 만드는 방법을 청구하면 분류1_주=<code>Process</code>, 분류1_부=<code>Device</code>.
+- 판정은 <strong>원문 청구항으로</strong> 한다. AI 요약은 "~방법을 포함한다"고 해도 청구항 1은 구조인 경우가 많다(청구항을 따로 확인한 33건 중 9건, 27%가 요약만 보고 틀림).</p>
+<p><strong>규칙 2 — 분류2_대=<code>Device</code>, 분류2_중=소자 타입은 소자 타입이 청구 대상 그 자체일 때만 쓴다.</strong>
+- 예: 3D NAND 메모리 구조, DRAM 비트라인 스택, 트렌치 쉴딩 전력 트랜지스터, GAA 트랜지스터 구조, MTJ 적층 구조, 이미지 센서 픽셀 구조.
+- 이때 공정 쪽 내용은 분류2_소 맨 앞에 적는다(예 <code>Epitaxy | 3D NAND Vertical Channel</code>).
+- 소자 타입 중분류에는 항상 분류2_대=<code>Device</code>를 쓴다. <code>Depo &gt; Logic</code> · <code>Pkg &gt; DRAM</code> 같은 조합은 금지.</p>
+<p><strong>규칙 3 — 소자 타입이 없는 구조 특허는 분류1_주=<code>Device</code>를 유지하고, 분류2는 공정 도메인의 표준값(대 · 중)을 쓴다.</strong> v9.1에서는 위반이었지만 v9.2에서는 정상이다.</p>
+<table>
+<thead>
+<tr>
+<th>구조</th>
+<th>분류2_대 &gt; 분류2_중</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>패키지 기판 · 인터포저 · 재배선층 · TSV · HBM 적층 패키지 · 칩렛 구조</td>
+<td><code>Pkg</code> &gt; <code>Chiplet/3D IC</code></td>
+</tr>
+<tr>
+<td>접합 계면 · 본딩 패드 구조</td>
+<td><code>Pkg</code> &gt; <code>Hybrid Bonding</code></td>
+</tr>
+<tr>
+<td>배선 · 콘택 · 실리사이드 · 비아 구조</td>
+<td><code>Depo</code> &gt; <code>Metallization/Silicide</code></td>
+</tr>
+<tr>
+<td>오버레이 · 정렬 계측 타겟 구조</td>
+<td><code>MI</code> &gt; <code>Overlay</code></td>
+</tr>
+<tr>
+<td>매립 절연 구조(사상이 유전체 매립)</td>
+<td><code>Depo</code> &gt; <code>Gapfill</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>규칙 4 — 요약 · 명세서에 소자 이름(DRAM · NAND · HBM · Logic)이 '적용될 수 있다'는 응용 예시로만 나오면 소자 타입을 붙이지 않는다.</strong> 소자 이름은 <code>키워드</code>에 넣을 수 있다.</p>
+<p><strong>규칙 5 — 뒷면 전력선(BPR · Buried Power Rail · Power Wall · BSPDN)이 트랜지스터 구조와 함께 청구되면 패키지가 아니라 전공정 소자 구조다</strong> → 트랜지스터 구조가 청구 대상이면 <code>Device</code> &gt; <code>Logic</code>.</p>
+<h4>소자 타입 6종</h4>
+<table>
+<thead>
+<tr>
+<th>분류2_중 (소자 타입)</th>
+<th>정의</th>
+<th>대표 키워드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DRAM</code></td>
+<td>동적 랜덤 액세스 메모리 (3D DRAM 포함)</td>
+<td>DRAM cell, capacitor, word line, bit line</td>
+</tr>
+<tr>
+<td><code>Flash</code></td>
+<td>플래시 메모리 (NAND/NOR/3D NAND 포함)</td>
+<td>NAND, charge trap, floating gate, vertical channel</td>
+</tr>
+<tr>
+<td><code>Logic</code></td>
+<td>로직 트랜지스터 (FinFET/GAA/CFET/SRAM/TFT 포함)</td>
+<td>FinFET, GAA nanosheet, CFET, MOSFET</td>
+</tr>
+<tr>
+<td><code>CIS</code></td>
+<td>CMOS 이미지 센서</td>
+<td>image sensor, photodiode, color filter, nanopillar</td>
+</tr>
+<tr>
+<td><code>New Memory</code></td>
+<td>신규 메모리 (MRAM/PRAM/ReRAM/FeRAM/STT-MRAM)</td>
+<td>MTJ, MRAM, ReRAM, phase change, ferroelectric</td>
+</tr>
+<tr>
+<td><code>Power Device</code></td>
+<td>전력 반도체 (IGBT/사이리스터/SiC/GaN 등)</td>
+<td>IGBT, thyristor, power MOSFET, SiC, GaN</td>
+</tr>
+</tbody>
+</table>
+<h4>판정 흐름</h4>
+<pre><code>청구항 1의 청구 대상은?
+├─ 구조 · 소자 ─────────── 분류1_주 = Device
+│    └─ 소자 타입(6종)이 청구 대상 그 자체인가?
+│         ├─ YES → 분류2_대 = Device, 분류2_중 = 소자 타입, 분류2_소 맨 앞 = 공정 내용
+│         └─ NO  → 분류2 = 공정 도메인 표준값 (규칙 3 표). 소자 이름은 키워드로
+├─ 소자를 만드는 방법(다단계 통합 플로우로 소자 구조 완성) ── 분류1_주 = Process, 분류1_부 = Device
+│    └─ 분류2는 위와 같은 기준(소자 타입이 청구 대상이면 Device &gt; 소자 타입, 아니면 공정 도메인)
+└─ 단일 공정 방법(식각만 · 증착만 …) ── 분류1_주 = Process, 분류2 = 그 공정 도메인
+</code></pre>
+<h4>사례 ('21.1~'26.11 위반 284건 재분류 중 — 판정 연습용, 결과를 베끼지 말 것)</h4>
+<table>
+<thead>
+<tr>
+<th>출원번호</th>
+<th>v9.1 결과</th>
+<th>v9.2</th>
+<th>이유 (대표청구항)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18/319876</td>
+<td>Device / Depo &gt; Epitaxy</td>
+<td>Device / <strong>Device &gt; Flash</strong>, 소 <code>Epitaxy | 3D NAND …</code></td>
+<td>3D NAND 메모리 구조 청구</td>
+</tr>
+<tr>
+<td>17/351223</td>
+<td>Device / Depo &gt; Metallization/Silicide</td>
+<td>Device / <strong>Device &gt; DRAM</strong></td>
+<td>DRAM 비트라인 스택 구조</td>
+</tr>
+<tr>
+<td>18/950957</td>
+<td>Device / IMP &gt; Beamline Implant</td>
+<td>Device / <strong>Device &gt; Power Device</strong></td>
+<td>트렌치 쉴딩 트랜지스터 구조</td>
+</tr>
+<tr>
+<td>17/326449</td>
+<td>Device / Pkg &gt; Chiplet/3D IC</td>
+<td>Device / <strong>Device &gt; Logic</strong></td>
+<td>매립 배선 · 바텀 콘택 트랜지스터. 뒷면 전력선은 패키지가 아니라 전공정(규칙 5)</td>
+</tr>
+<tr>
+<td>17/222495</td>
+<td>Device / Pkg &gt; Chiplet/3D IC</td>
+<td><strong>Process / Device</strong>, Device &gt; Logic</td>
+<td>청구항 1이 '소자 제조 방법'</td>
+</tr>
+<tr>
+<td>17/109860</td>
+<td>Process / Device, Depo &gt; Logic</td>
+<td>Process / Device, <strong>Device &gt; Logic</strong></td>
+<td>방법 청구 · 소자 타입 중분류에는 대 Device</td>
+</tr>
+<tr>
+<td>18/807144</td>
+<td>Device / Depo &gt; Metallization/Silicide</td>
+<td><strong>그대로</strong></td>
+<td>실리사이드 콘택 구조, 소자 타입 없음</td>
+</tr>
+<tr>
+<td>16/931078</td>
+<td>Device / MI &gt; Overlay</td>
+<td><strong>그대로</strong></td>
+<td>오버레이 계측 타겟 구조. 요약의 DRAM · Logic은 응용 예시</td>
+</tr>
+<tr>
+<td>19/224986</td>
+<td>Device / Pkg &gt; Chiplet/3D IC</td>
+<td><strong>그대로</strong></td>
+<td>임베디드 부품 코어 기판. HBM은 응용 예시</td>
+</tr>
+<tr>
+<td>19/339567</td>
+<td>Device / Pkg &gt; Chiplet/3D IC</td>
+<td><strong>Process / Device</strong>, 분류2 그대로</td>
+<td>청구항 1이 광 인터커넥트 '형성 방법'</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h3>1-4-1. etc/error 케이스 처리 (v5 신설 · v9.2 고침)</h3>
+<blockquote>
+<p><strong>배경</strong>: 4,771건 기존 데이터셋의 <code>etc(39건)</code> + <code>error(6건)</code>는 청구항을 확인하니 대부분 GAA/CFET/DRAM/3D NAND/CIS 등 <strong>소자 구조 청구항</strong>이었다. v5부터 정식으로 흡수한다.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>청구항 패턴</th>
+<th>분류</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>A semiconductor device comprising… GAA FET…</code> (GAA 소자 구조)</td>
+<td>분류1_주=<code>Device</code>, 분류2_대=<code>Device</code>, 분류2_중=<code>Logic</code>, 분류2_소=<code>GAA Nanosheet</code></td>
+</tr>
+<tr>
+<td><code>A DRAM memory device…</code> (DRAM 셀 구조)</td>
+<td>분류1_주=<code>Device</code>, 분류2_대=<code>Device</code>, 분류2_중=<code>DRAM</code>, 분류2_소=구체 셀 구조</td>
+</tr>
+<tr>
+<td><code>A 3D NAND device…</code> (수직 채널 NAND)</td>
+<td>분류1_주=<code>Device</code>, 분류2_대=<code>Device</code>, 분류2_중=<code>Flash</code>, 분류2_소=<code>3D NAND Vertical Channel</code></td>
+</tr>
+<tr>
+<td><code>A CFET structure…</code></td>
+<td>분류1_주=<code>Device</code>, 분류2_대=<code>Device</code>, 분류2_중=<code>Logic</code>, 분류2_소=<code>CFET</code></td>
+</tr>
+<tr>
+<td><code>A TFT structure for display…</code></td>
+<td>분류1_주=<code>Device</code>, 분류2_대=<code>Device</code>, 분류2_중=<code>Logic</code>, 분류2_소=<code>TFT</code> (디스플레이 패널 자체가 청구 대상이면 §5 Other/Noise)</td>
+</tr>
+<tr>
+<td><code>A method of forming GAA…</code> (다단계 통합 플로우)</td>
+<td>분류1_주=<code>Process</code>, 분류1_부=<code>Device</code>, 분류2_대=<code>Device</code>, 분류2_중=<code>Logic</code>, 분류2_소=<code>&lt;주 공정&gt; | GAA</code></td>
+</tr>
+<tr>
+<td><code>A package substrate / interposer …</code> (소자 타입 없음)</td>
+<td>분류1_주=<code>Device</code>, 분류2_대=<code>Pkg</code>, 분류2_중=<code>Chiplet/3D IC</code> (규칙 3)</td>
+</tr>
+</tbody>
+</table>
+<h4>etc/error 라벨 폐지</h4>
+<p><code>etc</code> · <code>error</code>는 허용값이 아니다. 모든 건은 다음 중 하나로 분류한다.
+1. 소자 타입이 청구 대상인 구조 → 분류2_대=<code>Device</code>(§1-4 규칙 2)
+2. 소자 타입 없는 구조 → 공정 도메인 표준값(§1-4 규칙 3)
+3. 반도체 범위 밖 → <code>Other</code> 또는 <code>Noise</code>(§5)
+4. 그래도 애매하면 가장 가까운 공정 도메인 + 확신도 <code>L</code> + 분류근거에 애매한 점</p>
+<hr />
+<h2>2. 분류 2 — 공정 단계 (🆕 v9: 12대 대분류 × 표준 중분류 셋 × 자유 소분류)</h2>
+<blockquote>
+<p><strong>🆕 v9 대분류 재편 배경 (설비 부품 문제 해결)</strong>: 2026년 1~6월 설비사 공개특허 1,609건을 v8.2로 분석한 결과, <strong><code>Infra</code>가 408건(25.4%)으로 비대</strong>했고 그 정체가 <strong>두 가지 이질적인 것의 혼재</strong>였다: ① <strong>설비 내 HW 모듈</strong>(ESC·서셉터·샤워헤드·에지링·RF전원·히터 등 챔버 안 부품, ~376건)과 ② <strong>팹 레벨 유틸리티</strong>(배기가스 저감·스크러버·가스 재생 등 설비 밖 인프라, ~32건). "설비 부품"을 "인프라(팹으로 가는 가스·전력 인프라 뉘앙스)"라 부르는 것은 부적합하다. 또한 부품 376건 중 특정 공정(Etch/Depo)에 귀속 가능한 것은 9%뿐이고 91%가 여러 공정에 공용(척·서셉터·전원 등)이라, 부품을 공정 대분류 밑에 넣을 수도 없었다. <strong>v9에서는 <code>Infra</code>를 해체하여 <code>Parts</code>(설비 내 HW 모듈)와 <code>Facility</code>(팹 유틸리티)로 분리</strong>하고, Parts는 기능 부위별 중분류로 재편한다. 아울러 <code>Other</code>(반도체 분야이나 체계 밖)와 <code>Noise</code>(반도체 완전 무관)를 분리한다.</p>
+</blockquote>
+<h3>2-0. 🆕 v6 3단 분류 체계 원칙</h3>
+<pre><code>분류2_대 (🆕 v9: 12개 고정)  →  통계축 ① : 항상 §0-2-1 허용값 12개 중 1개
+분류2_중 (표준 52개 + 대분류별 기타) →  통계축 ② : 맨 앞 압축표 A의 그 대분류 줄에서만 선택 (자유 생성 절대 금지)
+분류2_소 (자유)        →  통계 대상 아님 : 세부 기술명·기법명을 자유롭게 기재 (메모 슬롯)
+</code></pre>
+<ul>
+<li><strong>통계는 분류1·분류2_대·분류2_중 3개 축으로만 수행한다.</strong> 분류2_소는 검색·열람용 세부 메모이며 집계하지 않는다.</li>
+<li><strong>분류2_중은 반드시 아래 §2-1 표준 셋의 라벨을 그대로 사용</strong>한다. 표준 셋에 없는 라벨을 새로 만들지 않는다.</li>
+<li>어떤 특허가 표준 중분류 어디에도 딱 맞지 않으면 → 해당 대분류의 <strong><code>기타 (대분류명)</code></strong> 라벨을 사용하고 구체 내용은 분류2_소에, 새로 둘 만한 이름은 🆕 <strong><code>신규라벨후보</code></strong>(§0-4)에 적는다.</li>
+<li>🆕 <strong>v9 12대 대분류</strong>: Litho / Etch / Depo / CMP / Clean / IMP / Pkg / MI / <strong>Parts</strong>(설비 내 HW 모듈) / <strong>Facility</strong>(팹 유틸리티) / Other(반도체 분야·체계 밖) / <strong>Noise</strong>(반도체 완전 무관). (+ §1-4 Device 예외)</li>
+</ul>
+<h3>2-1. 🆕 대분류별 표준 중분류 셋 (v6 — 이 목록에서만 선택)</h3>
+<blockquote>
+<p><strong>출력 규칙</strong>: 분류2_중에는 아래 <strong>영문/축약 표준 라벨</strong>을 글자 그대로 사용한다(괄호 안 한국어는 설명용). 기준은 맨 앞 압축표 A다. 분류2_소에는 "예시 소분류" 또는 그 외 세부 기술명을 1~3개 적는다.</p>
+</blockquote>
+<h4>Litho — 노광 (Lithography) · 표준 중분류 5개</h4>
+<table>
+<thead>
+<tr>
+<th>분류2_중 (표준 라벨)</th>
+<th>한국어 설명</th>
+<th>분류2_소 예시 (자유 기재)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>EUV Source/Optics</code></td>
+<td>EUV 광원·광학계·레티클·조명계</td>
+<td>EUV Plasma Source, High-NA Optics, Multi-Layer Mirror, Pellicle, Mask Blank</td>
+</tr>
+<tr>
+<td><code>Photoresist/Develop</code></td>
+<td>포토레지스트·현상</td>
+<td>EUV Metal-Oxide PR, CAR, Dry Development, SAM Liner Patterning</td>
+</tr>
+<tr>
+<td><code>Multi-Patterning</code></td>
+<td>멀티패터닝·주변 노광</td>
+<td>SADP, SAQP, LELE, DSA, Periphery Exposure, Edge Bead</td>
+</tr>
+<tr>
+<td><code>Digital Litho</code></td>
+<td>디지털 리소그래피</td>
+<td>Maskless, E-beam Direct Write, Nano-imprint</td>
+</tr>
+<tr>
+<td><code>Computational Litho</code></td>
+<td>🆕 계산 리소그래피·마스크 합성</td>
+<td>OPC, Inverse Lithography, Computational Lithography, OPC Simulation, Mask Writing/Synthesis, CTM</td>
+</tr>
+<tr>
+<td><code>기타 (Litho)</code></td>
+<td>위에 안 맞는 노광 기술</td>
+<td>(자유 기재)</td>
+</tr>
+</tbody>
+</table>
+<h4>Etch — 식각 · 표준 중분류 4개</h4>
+<table>
+<thead>
+<tr>
+<th>분류2_중</th>
+<th>한국어 설명</th>
+<th>분류2_소 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Plasma Etch</code></td>
+<td>플라즈마(건식) 식각</td>
+<td>CCP/ICP Etch, HAR Etch, Cryo Etch, Pulsed RF/Bias, Hardware Optimization</td>
+</tr>
+<tr>
+<td><code>ALE</code></td>
+<td>원자층 식각</td>
+<td>Plasma ALE, Thermal/Isotropic ALE, Selective ALE, Wet ALE/Metal Etch</td>
+</tr>
+<tr>
+<td><code>Wet Etch</code></td>
+<td>습식 식각</td>
+<td>Wet HF, BOE, Selective Wet Etch, TMAH</td>
+</tr>
+<tr>
+<td><code>Selective/Profile Etch</code></td>
+<td>선택적 식각·프로파일 제어</td>
+<td>W·F 표면 개질, HF Plasma Multi-Step, 비플라즈마 건식(Thermal Gas, Neutral Beam, Ion Beam)</td>
+</tr>
+<tr>
+<td><code>기타 (Etch)</code></td>
+<td>위에 안 맞는 식각 기술</td>
+<td>(자유 기재)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>비플라즈마 건식(Thermal Gas Phase / Neutral Beam / Ion Beam / Laser-Assisted Etch)은 v6에서 별도 중분류를 두지 않고 <code>Selective/Profile Etch</code>로 흡수하고 소분류에 명시. (단독 다건 발생 시 차기 버전 분리 검토)</p>
+</blockquote>
+<h4>Depo — 증착 (Deposition) · 표준 중분류 7개</h4>
+<table>
+<thead>
+<tr>
+<th>분류2_중</th>
+<th>한국어 설명</th>
+<th>분류2_소 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Gapfill</code></td>
+<td>🆕 빈 공간(trench/hole/gap) 유전체 매립 — <strong>사상이 매립이면 증착 기법보다 우선</strong> (§2-1-2 판정룰)</td>
+<td>FCVD, fALD, Spin-on(SOG), HDPCVD-fill, SACVD-fill, Cyclic(DAD/DED/DID), Selective/ASD, Volume Expansion, Hybrid, Curing, <strong>Pkg-level</strong>(EMC/oxide between chiplet·interposer)</td>
+</tr>
+<tr>
+<td><code>ALD</code></td>
+<td>원자층 증착 (매립이 아닌 박막 형성)</td>
+<td>Thermal ALD, PEALD, Area-Selective ALD, SAM-blocked ALD, Mo Conductive Film, Low-k ALD</td>
+</tr>
+<tr>
+<td><code>CVD</code></td>
+<td>화학기상증착 (매립이 아닌 박막 형성)</td>
+<td>LPCVD, PECVD, MOCVD, Gradient Seed, Low-H SiN</td>
+</tr>
+<tr>
+<td><code>PVD</code></td>
+<td>물리기상증착</td>
+<td>Magnetron Sputtering, Ionized PVD, HiPIMS, Co-sputtering, Ru PVD</td>
+</tr>
+<tr>
+<td><code>Epitaxy</code></td>
+<td>에피택시</td>
+<td>Si/SiGe Selective Epi, GaN-on-Si, AlGaN, MBE, Selective Epi w/ Barrier</td>
+</tr>
+<tr>
+<td><code>Electroplating</code></td>
+<td>전해 도금</td>
+<td>Cu Electroplating, Co/Ru Plating, Bath Chemistry Control</td>
+</tr>
+<tr>
+<td><code>Metallization/Silicide</code></td>
+<td>실리사이드·컨택 메탈라이제이션</td>
+<td>ZrSi/HfSi 이중 실리사이드, Contact Metal Formation</td>
+</tr>
+<tr>
+<td><code>기타 (Depo)</code></td>
+<td>위에 안 맞는 증착 기술</td>
+<td>(자유 기재)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>🆕 <strong>v7 Gapfill 분리 배경</strong>: 설비사 특허에서 갭필이 빈번하고, "갭필만 보는" 실수요자(검색·통계)가 많아 <code>Gapfill</code>을 Depo의 독립 표준 중분류로 분리. 갭필 담당자는 <code>분류2_대=Depo, 분류2_중=Gapfill</code>로 한 번에 필터링하고, 세부 기법(FCVD/Spin-on/Selective 등)은 분류2_소에서 본다. CVD/ALD 행의 Flowable CVD·SACVD·HDPCVD는 "매립 사상"이면 Gapfill로 가므로 v7에서 CVD 예시에서 제외했다.</p>
+</blockquote>
+<h4>CMP — 화학기계 연마 · 표준 중분류 3개</h4>
+<table>
+<thead>
+<tr>
+<th>분류2_중</th>
+<th>한국어 설명</th>
+<th>분류2_소 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Metal/Dielectric CMP</code></td>
+<td>금속·유전체 CMP</td>
+<td>Cu/W/Co/Ru CMP, Barrier CMP, Backside CMP, STI/ILD/High-k CMP</td>
+</tr>
+<tr>
+<td><code>CMP Endpoint</code></td>
+<td>엔드포인트 검출 정밀화</td>
+<td>Eddy Current 보정(SW 결합), OES 다파장 분석</td>
+</tr>
+<tr>
+<td><code>CMP Consumable</code></td>
+<td>연마 소모품</td>
+<td>Slurry Composition, Polishing Pad, Pad Conditioning, Retainer Ring</td>
+</tr>
+<tr>
+<td><code>기타 (CMP)</code></td>
+<td>위에 안 맞는 연마 기술</td>
+<td>(자유 기재)</td>
+</tr>
+</tbody>
+</table>
+<h4>Clean — 세정 · 표준 중분류 4개</h4>
+<table>
+<thead>
+<tr>
+<th>분류2_중</th>
+<th>한국어 설명</th>
+<th>분류2_소 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Wet Clean</code></td>
+<td>습식 세정(배치·매엽)</td>
+<td>RCA, SPM, APM, DHF, Single-Wafer Spin, Megasonic, IPA Rinse</td>
+</tr>
+<tr>
+<td><code>Dry Clean</code></td>
+<td>건식 세정</td>
+<td>Plasma Dry Clean, UV-O3, NF3/H2 Remote Plasma Clean</td>
+</tr>
+<tr>
+<td><code>Supercritical Clean</code></td>
+<td>초임계 유체 세정</td>
+<td>Supercritical CO2 Dry, SCF Density Control, Pattern Collapse Prevention</td>
+</tr>
+<tr>
+<td><code>Chamber In-situ Clean</code></td>
+<td>챔버 In-situ 세정(잔류물)</td>
+<td>EUV Metal PR 잔류물 제거, HCl/HBr+플라즈마 하이브리드</td>
+</tr>
+<tr>
+<td><code>기타 (Clean)</code></td>
+<td>위에 안 맞는 세정 기술</td>
+<td>(자유 기재)</td>
+</tr>
+</tbody>
+</table>
+<h4>IMP — 이온주입/열처리 · 표준 중분류 3개</h4>
+<table>
+<thead>
+<tr>
+<th>분류2_중</th>
+<th>한국어 설명</th>
+<th>분류2_소 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Beamline Implant</code></td>
+<td>빔라인 이온주입</td>
+<td>High Energy/Current Implant, Medium Current, Spot Beam</td>
+</tr>
+<tr>
+<td><code>Plasma Doping</code></td>
+<td>플라즈마 도핑</td>
+<td>PLAD, PIII, Conformal Doping for 3D</td>
+</tr>
+<tr>
+<td><code>Anneal</code></td>
+<td>열처리·활성화</td>
+<td>RTP, Flash Anneal, Laser Spike Anneal, Millisecond Anneal</td>
+</tr>
+<tr>
+<td><code>기타 (IMP)</code></td>
+<td>위에 안 맞는 주입 · 열처리 기술</td>
+<td>(자유 기재)</td>
+</tr>
+</tbody>
+</table>
+<h4>Pkg — 어드밴스드 패키징 · 표준 중분류 5개</h4>
+<table>
+<thead>
+<tr>
+<th>분류2_중</th>
+<th>한국어 설명</th>
+<th>분류2_소 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Hybrid Bonding</code></td>
+<td>하이브리드 본딩</td>
+<td>Cu-Cu, Oxide Fusion, D2W, W2W, Edge Trimming, Chamfer Removal, X-ray Moiré Alignment</td>
+</tr>
+<tr>
+<td><code>Chiplet/3D IC</code></td>
+<td>Chiplet·2.5D·3D·BSPD</td>
+<td>HBM, Interposer, EMIB, TSV, RDL, Buried Power Rail, BPDN, Nano-TSV</td>
+</tr>
+<tr>
+<td><code>Fan-out/WLP</code></td>
+<td>팬아웃·WLP</td>
+<td>FOWLP, eWLB, HDFO, InFO</td>
+</tr>
+<tr>
+<td><code>Dicing/Singulation</code></td>
+<td>다이싱·싱귤레이션</td>
+<td>Wafer Dicing, Laser Stealth Dicing, Plasma Dicing, Die Singulation</td>
+</tr>
+<tr>
+<td><code>Backgrinding</code></td>
+<td>백그라인딩·웨이퍼 박화</td>
+<td>원뿔면 유지 테이블 백그라인딩, Wafer Thinning</td>
+</tr>
+<tr>
+<td><code>기타 (Pkg)</code></td>
+<td>위에 안 맞는 패키징 기술</td>
+<td>(자유 기재)</td>
+</tr>
+</tbody>
+</table>
+<h4>MI — 검사/계측 (Metrology &amp; Inspection) · 표준 중분류 5개</h4>
+<table>
+<thead>
+<tr>
+<th>분류2_중</th>
+<th>한국어 설명</th>
+<th>분류2_소 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Overlay</code></td>
+<td>오버레이 계측</td>
+<td>Scatterometry, IBO, DBO, ML-Assisted Overlay, 비대칭 배치 오차 보정</td>
+</tr>
+<tr>
+<td><code>CD/Film/Position</code></td>
+<td>CD·필름두께·Stage 위치</td>
+<td>CD-SEM, OCD, Ellipsometry, Reflectometry, XRR, Interferometer Stage Metrology</td>
+</tr>
+<tr>
+<td><code>Defect Inspection</code></td>
+<td>결함 검사</td>
+<td>Multi-beam e-Beam, Broadband Plasma Optical, Dark-Field, AI Defect Classification</td>
+</tr>
+<tr>
+<td><code>Metrology AI/VM</code></td>
+<td>계측 AI·가상 계측</td>
+<td>Virtual Metrology, APC, Bayesian Optimization, Digital Twin, SEM-EDX Hybrid</td>
+</tr>
+<tr>
+<td><code>In-situ Sensor</code></td>
+<td>🆕 인시츄 센서·진단 (챔버 내 실시간 모니터링)</td>
+<td>Plasma Probe, Plasma Diagnostics, RGA/TOF-RGA, Optical Emission, Photoacoustic/Pyrometer Temp Sensing, Sensor Wafer, Probe Card/Prober</td>
+</tr>
+<tr>
+<td><code>기타 (MI)</code></td>
+<td>위에 안 맞는 검사 · 계측 기술</td>
+<td>(자유 기재)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>🆕 <strong>v9 In-situ Sensor 신설</strong>: v8.2에서 <code>기타 (MI)</code>로 빠지던 플라즈마 프로브·RGA·프로브카드·인시츄 온도센서 등(~15건)을 흡수. 완제품 계측 장비(SEM/스캐터로미터)와 달리 <strong>공정 중 실시간 진단 센서</strong>가 여기 온다.
+v5의 <code>SEM-EDX Hybrid Material Characterization</code> 중분류는 v6에서 <code>Metrology AI/VM</code> 또는 <code>CD/Film/Position</code>(분석 성격에 따라)으로 흡수하고 소분류에 명시.</p>
+</blockquote>
+<h4>🆕 Parts — 설비 내 HW 모듈 (Equipment Parts &amp; Modules) · 표준 중분류 8개</h4>
+<blockquote>
+<p><strong>v9 신설 (구 Infra의 설비 부품 부분)</strong>: 챔버 안/설비 안의 물리 부품·모듈. 분류1은 대부분 <code>Equipment</code>. 특정 공정(Etch/Depo 등)에 전용이 아니라 <strong>여러 공정에 공용되거나 공정과 무관한 하드웨어</strong>가 여기 온다. 공정이 명백히 특정되는 소수 부품은 그 공정 대분류로 보낸다(§2-1-3 경계룰).</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>분류2_중 (표준 라벨)</th>
+<th>한국어 설명</th>
+<th>분류2_소 예시 (자유 기재)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Wafer Support</code></td>
+<td>웨이퍼 지지·척 (정전척/서셉터/척/리프트핀)</td>
+<td>ESC, Electrostatic Chuck, Susceptor, Pedestal, Vacuum Chuck, Lift Pin, Chucking Voltage Control, Warpage Clamping</td>
+</tr>
+<tr>
+<td><code>Gas Delivery</code></td>
+<td>설비 내 가스 분배 (샤워헤드/인젝터/노즐)</td>
+<td>Showerhead, Gas Distribution Plate, Faceplate, Injector, Nozzle, Diffuser, Gas Box, Baffle</td>
+</tr>
+<tr>
+<td><code>Chamber Consumable</code></td>
+<td>챔버 소모성 부품 (에지링/라이너/실드)</td>
+<td>Edge Ring, Focus Ring, Liner, Shield, Cover Ring, Deposition Ring, Purge Shield</td>
+</tr>
+<tr>
+<td><code>Chamber Body/Seal</code></td>
+<td>챔버 바디·밀폐 (바디/시일/윈도우/밸브)</td>
+<td>Chamber Body, Lid, Seal/O-ring, Viewport Window, Gate Valve, Flange, Pressure Container, Bellows</td>
+</tr>
+<tr>
+<td><code>Component Coating</code></td>
+<td>부품 표면 처리 (내플라즈마 코팅)</td>
+<td>Yttria Coating, Plasma-Spray, Anodization, Protective Coating, ALD Nanolaminate, DLC Coating, Passivation</td>
+</tr>
+<tr>
+<td><code>Power/RF</code></td>
+<td>설비 내 전원·RF (RF전원/매칭/펄스/바이어스)</td>
+<td>Solid-State RF Match, Pulsed RF, Variable Capacitor, DC Bias, Power Splitting, Pulse Generation Circuit, Impedance Feedback</td>
+</tr>
+<tr>
+<td><code>Thermal</code></td>
+<td>열 제어 부품 (히터/냉각/열관리)</td>
+<td>Heater, Chiller, Wafer Temp Control, Thermal Gel, ERG Sheet, Heat Exchange, Temperature Distribution</td>
+</tr>
+<tr>
+<td><code>Transport/Stage</code></td>
+<td>설비 내 반송·스테이지 (로봇/EFEM/로드락/스테이지)</td>
+<td>MagLev Robot, EFEM, Load Lock, Load Port, FOUP, Active Centering, XY Stage, Aligner, OHT</td>
+</tr>
+<tr>
+<td><code>기타 (Parts)</code></td>
+<td>위에 안 맞는 설비 부품</td>
+<td>(자유 기재)</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>Parts 통계 규모(1,609건 기준 참고)</strong>: Gas Delivery ~82, Wafer Support ~80, Power/RF ~58, Chamber Consumable ~44, Transport/Stage ~36, Thermal ~32, Chamber Body/Seal ~15, Component Coating ~11. (구 Infra 408건 중 팹 유틸 ~32건을 Facility로 분리한 나머지)</p>
+</blockquote>
+<h4>🆕 Facility — 팹 레벨 유틸리티 (Fab Facility &amp; Utility) · 표준 중분류 3개</h4>
+<blockquote>
+<p><strong>v9 신설 (구 Infra의 팹 인프라 부분)</strong>: 개별 설비 밖, <strong>팹으로 이어지는 유틸리티·환경 설비</strong>. 배기가스 저감, 스크러버, 가스/유체 재생·회수 등. 설비 내 부품(Parts)과 구분되는 "인프라" 본연의 것.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>분류2_중</th>
+<th>한국어 설명</th>
+<th>분류2_소 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Exhaust/Abatement</code></td>
+<td>배기가스 저감·처리</td>
+<td>Foreline Plasma Abatement, Scrubber, Exhaust Cooling, Bellows Joint Fitting, Dilution Injection, Burn/Wet Abatement</td>
+</tr>
+<tr>
+<td><code>Gas Recycling/Supply</code></td>
+<td>가스·유체 재생·회수·공급 인프라</td>
+<td>He Recovery, Membrane Filter, Gas Recycling, Precursor Purification, Bulk Gas Supply</td>
+</tr>
+<tr>
+<td><code>기타 (Facility)</code></td>
+<td>위에 안 맞는 팹 유틸리티</td>
+<td>Sustainability, Carbon Footprint, Water Treatment, Facility Monitoring</td>
+</tr>
+</tbody>
+</table>
+<h4>Device — 소자 구조 (§1-4 규칙 2 — 소자 타입이 청구 대상 그 자체일 때만) · 표준 중분류 6개</h4>
+<table>
+<thead>
+<tr>
+<th>분류2_중 (소자 타입)</th>
+<th>정의</th>
+<th>분류2_소 예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DRAM</code></td>
+<td>동적 RAM (3D DRAM 포함)</td>
+<td>Capacitor, Word Line, 3D DRAM Cell</td>
+</tr>
+<tr>
+<td><code>Flash</code></td>
+<td>플래시(NAND/NOR/3D NAND)</td>
+<td>3D NAND Vertical Channel, Charge Trap, Floating Gate</td>
+</tr>
+<tr>
+<td><code>Logic</code></td>
+<td>로직 트랜지스터</td>
+<td>FinFET, GAA Nanosheet, CFET, MOSFET, TFT</td>
+</tr>
+<tr>
+<td><code>CIS</code></td>
+<td>CMOS 이미지 센서</td>
+<td>Photodiode, Color Filter, Nanopillar Image Sensor</td>
+</tr>
+<tr>
+<td><code>New Memory</code></td>
+<td>신규 메모리</td>
+<td>MRAM/MTJ, ReRAM, PCRAM, FeRAM, FeFET</td>
+</tr>
+<tr>
+<td><code>Power Device</code></td>
+<td>전력 반도체</td>
+<td>IGBT, Power MOSFET, SiC, GaN, Thyristor</td>
+</tr>
+</tbody>
+</table>
+<h4>Other — 반도체 분야이나 체계 외 · 중분류 없음</h4>
+<p>분류2_대=<code>Other</code>이면 분류2_중은 빈 문자열 <code>""</code>로 두고 분류2_소에 응용 영역을 기재. <strong><code>Other</code>는 "반도체 산업 연관은 있으나 본 12대 공정 체계에 안 맞는 것"</strong>이다(예: 양자/초전도 소자, 계측장비용 특수 광섬유 부품, MEMS 등 반도체 인접 기술). (§5 참조)</p>
+<h4>🆕 Noise — 반도체 완전 무관 · 중분류 없음</h4>
+<p>분류2_대=<code>Noise</code>이면 분류2_중은 빈 문자열 <code>""</code>로 두고 분류2_소에 실제 분야를 기재. <strong><code>Noise</code>는 "반도체 설비사가 출원했으나 반도체와 완전히 무관한 것"</strong>이다(예: 의약품·백신 입자 코팅, 하수/항공기 엔진용 펌프, 창고 재고 계수 비전, 일반 화장품·식품). 반도체 설비사는 부대 사업으로 이런 특허를 내기도 하므로, 통계에서 반도체 무관 건을 걸러내기 위해 <code>Other</code>와 분리한다.</p>
+<blockquote>
+<p>🆕 <strong>v9 Other vs Noise 판정 기준</strong>: "이 특허가 반도체 산업 종사자에게 조금이라도 의미가 있는가?" — YES(양자소자·MEMS·계측용 광부품 등 반도체 인접)면 <code>Other</code>, NO(의약·하수펌프·창고비전 등 완전 타산업)면 <code>Noise</code>. 디스플레이(OLED)·AR/VR 광학은 반도체 설비사의 인접 사업이나 반도체 공정 자체는 아니므로 원칙적으로 <code>Noise</code>로 보되, 반도체 공정 기술을 직접 전용한 경우(예: 반도체 증착 장비를 OLED에 그대로 적용)는 <code>Other</code>도 가능(분류2_소에 판단 근거 기재).</p>
+</blockquote>
+<h3>2-1-0. 표준 중분류 개수 · 옛 라벨 (v9.2)</h3>
+<ul>
+<li>표준 중분류: Litho 5 + Etch 4 + Depo 7 + CMP 3 + Clean 4 + IMP 3 + Pkg 5 + MI 5 + Parts 8 + Facility 2 + Device 6 = <strong>52개</strong>, 그리고 공정 도메인마다 <code>기타 (&lt;대분류&gt;)</code> 1개. Other · Noise는 중분류 없음.</li>
+<li>v5 · v6 · v8 시절의 옛 중분류 이름(예 Chamber Hardware · Gas/Utility · Wafer Transport · RF/Power · Thermal/Sustainability · 한글 이름 '원자층 증착' 등)은 <strong>출력에 쓰지 않는다</strong>. 잘못 쓰기 쉬운 값과 표준값은 맨 앞 B 표.</li>
+</ul>
+<hr />
+<h2>2-1-2. 🆕 Gapfill 판정 룰 (v7 신설 — Depo 표 §2-1 직결)</h2>
+<blockquote>
+<p><strong>배경</strong>: 설비사 특허에서 빈 공간(trench/hole/gap) 유전체 매립(Gapfill)이 빈번하고, 갭필만 검색·집계하는 실수요자가 많다. 갭필은 FCVD·ALD·Spin-on·HDPCVD 등 다양한 증착 기법으로 구현되므로, 기법(CVD/ALD)으로 분류하면 갭필이 여러 중분류로 흩어져 "갭필 통계"를 낼 수 없다. v7은 <strong>"매립(fill)이 사상이면 증착 기법보다 Gapfill을 우선"</strong>하는 단일 룰로 이를 해결한다.</p>
+</blockquote>
+<h3>판정 순서 (분류2_대=Depo로 확정된 뒤 적용)</h3>
+<pre><code>STEP 1. 이 발명의 사상이 &quot;빈 공간을 채우는 것(fill)&quot;인가?
+   - 청구항/요약에 trench·hole·gap·recess·slit을 dielectric으로 fill/매립하는 것이 핵심 →  YES면 STEP 2
+   - 단순히 평탄면에 박막(film/layer)을 형성하는 것 → NO → ALD/CVD/PVD 등 기법 중분류로
+
+STEP 2. 채우는 물질이 유전체(dielectric)인가, 금속(metal)인가?
+   - 유전체(SiO₂/SiN/SiOC/SiCN/SOC 등) 매립 → 분류2_중 = `Gapfill`  ✅
+   - 금속(W/Co/Ru/Cu/Mo) 매립 → `Gapfill` 아님. `Metallization/Silicide`(컨택/실리사이드) 또는
+     맥락에 따라 `CVD`/`Electroplating`/`PVD`. 메탈 매립은 Gapfill 중분류에 넣지 않는다.
+
+STEP 3. 적용 위치를 분류2_소에 기재 (소자 내 isolation vs 패키지 레벨)
+   - 소자 내: IMD/ILD/PMD, STI/DTI, NAND Slit·Channel Core, Capacitor 절연 → 소분류에 구조명
+   - 패키지 레벨(Pkg-level): chiplet 사이/칩-인터포저 사이 EMC·oxide 매립 →
+     소분류에 &quot;Pkg-level&quot; 명시 (단, 발명 전체가 패키징 공정이면 분류2_대=Pkg 재검토)
+</code></pre>
+<h3>Gapfill 분류2_소 권장 어휘 (controlled list — 자유 기재이되 우선 사용)</h3>
+<table>
+<thead>
+<tr>
+<th>그룹</th>
+<th>권장 라벨</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flowable</td>
+<td><code>FCVD</code>, <code>fALD</code>, <code>Spin-on(SOG)</code>, <code>pFCVD</code></td>
+</tr>
+<tr>
+<td>Non-Flowable</td>
+<td><code>HDPCVD-fill</code>, <code>SACVD-fill</code>, <code>PECVD-fill</code>, <code>Thermal CVD-fill</code></td>
+</tr>
+<tr>
+<td>Cyclic 변형</td>
+<td><code>Cyclic(DAD)</code>, <code>Cyclic(DED)</code>, <code>Cyclic(DID)</code>, <code>PE-cyclic</code></td>
+</tr>
+<tr>
+<td>차세대</td>
+<td><code>Selective/ASD</code>, <code>Volume Expansion</code>, <code>Sacrificial Air-gap</code>, <code>Hybrid</code>, <code>Curing</code></td>
+</tr>
+<tr>
+<td>패키지 레벨</td>
+<td><code>Pkg-level(EMC)</code>, <code>Pkg-level(oxide)</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>위 controlled list는 <strong>참고용</strong>이다(첨부 Gapfill 기술백서의 정밀 7단 분류를 v7에서는 채택하지 않음 — 그건 갭필 전용 정밀 리뷰용). 설비사 분류에서는 <code>분류2_중=Gapfill</code> 하나로 통계축을 잡고, 위 라벨을 분류2_소에 1개 이상 기재해 세부 기법을 식별한다.</p>
+</blockquote>
+<h3>Gapfill 경계 케이스</h3>
+<ul>
+<li><strong>CVD/ALD 병기 + flowable 거동</strong>: 별도 ALD 자기제한 사이클 강조가 없으면 분류2_소에 <code>FCVD</code>로. (기존 gapfill 지침 원칙 계승)</li>
+<li><strong>단순 Liner/Spacer/Barrier 코팅</strong>(벽면만 얇게): 매립이 아니므로 Gapfill 아님 → <code>CVD</code>/<code>ALD</code>. 단 Selective로 바닥부터 채워 올리면 Gapfill.</li>
+<li><strong>Air-gap 형성용 희생 유전체(SOC 등) 매립</strong>: Gapfill로 보되 분류2_소에 <code>Sacrificial Air-gap</code> 명시.</li>
+<li><strong>terminal action 룰(§4-6)과 충돌 시</strong>: 매립 후 그 품질을 measuring/inspecting으로 끝나면 MI 우선(§4-6). 매립 자체가 사상이면 Gapfill.</li>
+</ul>
+<hr />
+<h2>2-1-3. 🆕 Parts vs 공정 도메인 경계 룰 (v9 신설 — 설비 부품 분류의 핵심)</h2>
+<blockquote>
+<p><strong>배경</strong>: 설비 부품(샤워헤드·ESC·에지링·챔버바디 등)을 만나면 "이걸 Parts로 볼지, 아니면 그 부품이 쓰이는 공정(Etch/Depo)으로 볼지"가 문제다. 1,609건 분석 결과 <strong>부품의 91%는 여러 공정에 공용이거나 공정과 무관</strong>(척·서셉터·전원·반송)이고, <strong>9%만 특정 공정에 명확히 귀속</strong>된다(예: 배경이 전부 식각인 상부전극). v9은 이 경계를 명문화한다.</p>
+</blockquote>
+<h3>판정 순서</h3>
+<pre><code>STEP 1. 이 부품이 특정 단일 공정에 &quot;전용(dedicated)&quot;이고, 명세서 배경·과제·효과가
+        압도적으로 그 공정 하나를 향하는가?
+   - YES (예: BACKGROUND가 전부 식각 균일도, 부품이 그 식각 성능만을 위한 것)
+        → §4-7-1 사상 우선 적용 → 그 공정 대분류 (Etch/Depo 등),
+          부품 성격은 분류2_소에 &quot;Hardware/Parts&quot; + 키워드에 부품명
+   - NO → STEP 2
+
+STEP 2. 이 부품이 여러 공정에 공용되거나(척·서셉터·챔버바디·전원·반송),
+        플라즈마 설비이지만 Etch/Depo 어느 쪽인지 명세서가 특정하지 않는가?
+   - YES → 분류2_대 = Parts, 기능 부위별 중분류 (Wafer Support/Gas Delivery/...)
+   - (대다수 부품이 여기. 공정 모호 = Parts)
+</code></pre>
+<h3>핵심 원칙 — "통계는 Parts, 검색은 공정 태그"</h3>
+<p>부품을 Parts로 보내되, <strong>그 부품이 주로 어느 공정 계열에서 쓰이는지 알 수 있으면 검색용 태그를 병기</strong>한다. 이렇게 하면 "통계축은 기능 부위(Parts)로 깔끔", "Etch 담당자는 공정 태그로 교차검색"이 동시에 된다.</p>
+<pre><code>- 분류2_소 끝에 공정 지향 태그: &quot;... | Etch-oriented&quot; 또는 &quot;| Depo-oriented&quot; | &quot;| Plasma-general&quot;
+- 키워드에 공정 약어 병기: 샤워헤드(식각용)면 → parts, gas delivery, showerhead, etch, plasma
+- 예: 플라즈마 식각용 샤워헤드 gas hole 특허
+    → 분류2_대=Parts, 분류2_중=Gas Delivery, 분류2_소=&quot;Showerhead | Gas Hole | Etch-oriented&quot;
+    → 키워드=&quot;parts, gas delivery, showerhead, gas hole, etch, plasma&quot;
+    → Etch 담당자가 &quot;parts + etch&quot; 또는 &quot;showerhead etch&quot;로 검색하면 잡힘
+</code></pre>
+<h3>왜 부품을 공정 대분류 밑에 안 넣는가 (설계 근거)</h3>
+<p><code>Etch &gt; Parts &gt; Showerhead</code> 방식은 작동하지 않는다. 이유:
+1. <strong>ESC·서셉터·챔버바디·전원은 어느 공정에도 전용이 아니다.</strong> ESC를 Etch에 넣으면 Depo 담당자가 못 본다. 91%의 부품이 갈 곳을 잃는다.
+2. <strong>플라즈마 설비는 Etch/Depo 구분이 안 되는 경우가 많다.</strong> 같은 CCP 챔버가 식각도 증착도 한다. 부품이 어느 공정용인지 명세서가 말해주지 않으면 공정 밑에 못 넣는다.
+3. 그래서 <strong>부품은 기능 부위(Parts 중분류)로 통계</strong>를 내고, 공정 연관은 <strong>태그·키워드로 검색 보강</strong>한다. 공정이 압도적으로 명확한 9%만 예외적으로 그 공정으로 보낸다(STEP 1).</p>
+<blockquote>
+<p><strong>Facility와의 구분</strong>: 배기가스 저감·스크러버·가스 재생처럼 <strong>개별 설비 밖 팹 유틸리티</strong>는 Parts가 아니라 <code>Facility</code>다. "챔버 안 부품 = Parts, 팹으로 가는 유틸 = Facility."</p>
+</blockquote>
+<hr />
+<h2>2-1-1. 🆕 IMP 도메인 위치 재정의 (v5 신설)</h2>
+<blockquote>
+<p><strong>배경</strong>: 4,771건 실데이터의 분류2 라벨 분포를 보면 IMP 단독 라벨이 <strong>부재</strong>한다. 이는 다음 두 가지 중 하나를 의미한다.
+(1) 기존 도구가 IMP를 별도 라벨로 두지 않고 DEPO/etc 등으로 흡수했거나,
+(2) 전공정 트랜지스터 형성에서 이온주입·어닐링은 통합 플로우의 일부로 등장하여 단독 청구되는 경우가 매우 적다.</p>
+</blockquote>
+<h4>v5 처리 룰</h4>
+<p>청구항 본질이 다음 중 하나라면 <code>IMP</code>로 분류:</p>
+<ol>
+<li><strong>빔라인 이온주입 / 플라즈마 도핑</strong> 자체를 단독 청구 (<code>A method of implanting…</code>)</li>
+<li><strong>RTP / Flash Anneal / Laser Spike Anneal / Millisecond Anneal</strong>을 단독 청구 (<code>A method of annealing…</code>)</li>
+<li><strong>Anneal 장비</strong>(RTP 챔버, 플래시 램프 챔버 등) 단독 청구</li>
+</ol>
+<p>위 패턴에 부합하지 않고 어닐링·도핑이 다단계 공정의 한 단계로만 등장하면:</p>
+<ul>
+<li><strong>소자 형성 통합 플로우의 일부</strong> → <code>Device(주)/Process(부)</code>, 분류2_대=주된 공정(Depo/Etch)</li>
+<li><strong>증착 후 후처리 (post-deposition anneal)</strong> → <code>Process</code>, 분류2_대=<code>Depo</code></li>
+<li><strong>식각 후 열처리</strong> → <code>Process</code>, 분류2_대=<code>Etch</code></li>
+<li><strong>이온주입 + 어닐링이 결합되었지만 핵심은 트랜지스터 형성</strong> → <code>Device</code> 또는 <code>Process</code>, 분류2_대=주된 공정</li>
+</ul>
+<h4>분류 우선순위 가이드</h4>
+<pre><code>청구항 주어가 'A method of implanting/annealing' AND 단독 청구?
+├─ YES → 분류2_대 = IMP
+└─ NO → 어닐링·도핑이 통합 플로우의 부분 단계인가?
+        ├─ YES → 주된 공정(Depo/Etch) 또는 Device(소자 형성)로 분류
+        └─ NO → 추가 단서 부족 시 확신도 L + IMP
+</code></pre>
+<p><strong>기존 데이터 호환</strong>: 기존 사용자태그에서 IMP 라벨 부재로 인해 이온주입·어닐링 특허가 DEPO/etc로 잘못 분류되어 있을 수 있다. 위 룰에 따라 재분류한다.</p>
+<hr />
+<h2>2-2. 키워드 표준 풀 (v4.4 신설 · v9.2 <code>키워드</code> 열)</h2>
+<blockquote>
+<p><strong>목적</strong>: 분류2 체계는 단일 매핑(분류2_대 1개)이 강제되지만, 실제 특허는 두세 도메인에 걸치는 경우가 많다. 예: HBM 본딩 + Cu 도금 + 인터커넥트는 Pkg로 분류되지만 Depo·Material 측면도 있다. 키워드 컬럼은 <strong>이런 횡단성을 다중 키워드로 표현하여 후속 필터링·집계에서 누락을 방지</strong>하는 보조 검색축이다.</p>
+<p><strong>사용 원칙</strong>:
+1. 아래 표준 풀에서 정확 매칭되는 키워드 우선 사용 (대소문자·공백·하이픈 그대로)
+2. 풀에 없는 신기술은 §3-2 정규화 룰 적용하여 신규 키워드 추가 (소문자, 하이픈 통일, 약어는 대문자 유지)
+3. 한 특허당 5~8개 키워드 (쉼표 + 공백으로 구분)
+4. 🆕 (v9.2) 분류2_대 · 분류2_중 이름과 같은 말은 넣지 않는다(분류 칸에 이미 있음). 다른 도메인 이름은 횡단 표시로 넣을 수 있다.</p>
+</blockquote>
+<h3>2-2-1. Process Domain (공정 도메인) — 횡단 표시용</h3>
+<p><code>litho</code>, <code>etch</code>, <code>depo</code>, <code>cmp</code>, <code>clean</code>, <code>imp</code>, <code>pkg</code>, <code>mi</code>, <code>parts</code>, <code>facility</code></p>
+<blockquote>
+<p>🆕 (v9.2) 이 특허의 분류2_대와 <strong>다른</strong> 도메인을 가리킬 때만 쓴다(예: Parts로 분류한 식각용 샤워헤드 → <code>etch</code>). 자기 분류2_대 이름은 넣지 않는다.</p>
+</blockquote>
+<h3>2-2-2. Technique (기법·메커니즘) — 약 30개</h3>
+<h4>Deposition Techniques</h4>
+<p><code>ALD</code>, <code>PEALD</code>, <code>thermal ALD</code>, <code>CVD</code>, <code>PECVD</code>, <code>LPCVD</code>, <code>MOCVD</code>, <code>flowable CVD</code>, <code>HDPCVD</code>, <code>PVD</code>, <code>sputtering</code>, <code>HiPIMS</code>, <code>epitaxy</code>, <code>selective epitaxy</code>, <code>selective depo</code>, <code>area-selective ALD</code>, <code>gap-fill</code>, <code>bottom-up fill</code>, <code>electroplating</code>, <code>ECD</code>, <code>electroless</code></p>
+<h4>Etch Techniques</h4>
+<p><code>plasma etch</code>, <code>dry etch</code>, <code>wet etch</code>, <code>ALE</code>, <code>thermal ALE</code>, <code>isotropic ALE</code>, <code>selective etch</code>, <code>cryo etch</code>, <code>HAR etch</code>, <code>metal etch</code>, <code>dielectric etch</code>, <code>RIE</code>, <code>ICP</code>, <code>CCP</code></p>
+<h4>Lithography &amp; Patterning</h4>
+<p><code>EUV</code>, <code>DUV</code>, <code>high-NA EUV</code>, <code>multi-patterning</code>, <code>SADP</code>, <code>SAQP</code>, <code>LELE</code>, <code>DSA</code>, <code>dry development</code>, <code>metal-oxide PR</code>, <code>maskless</code>, <code>e-beam direct write</code>, <code>nano-imprint</code>, <code>periphery exposure</code>, <code>edge bead</code></p>
+<h4>Cleaning &amp; CMP</h4>
+<p><code>supercritical CO2</code>, <code>IPA rinse</code>, <code>megasonic</code>, <code>chamber clean</code>, <code>in-situ clean</code>, <code>endpoint detection</code>, <code>eddy current</code>, <code>slurry</code>, <code>polishing pad</code>, <code>pad conditioning</code></p>
+<h4>Packaging</h4>
+<p><code>bonding</code>, <code>hybrid bonding</code>, <code>Cu-Cu bonding</code>, <code>oxide fusion bonding</code>, <code>D2W</code>, <code>W2W</code>, <code>chiplet</code>, <code>2.5D</code>, <code>3D IC</code>, <code>interposer</code>, <code>RDL</code>, <code>TSV</code>, <code>BSPD</code>, <code>fan-out</code>, <code>WLP</code>, <code>dicing</code>, <code>singulation</code>, <code>stealth dicing</code>, <code>backgrinding</code>, <code>wafer thinning</code>, <code>trim</code>, <code>edge trimming</code>, <code>chamfer</code>, <code>chamfer removal</code>, <code>interconnect</code></p>
+<h4>Implantation</h4>
+<p><code>ion implant</code>, <code>plasma doping</code>, <code>PLAD</code>, <code>RTP</code>, <code>flash anneal</code>, <code>laser anneal</code>, <code>millisecond anneal</code></p>
+<h3>2-2-3. Material (소재·전구체·소모품) — 약 20개</h3>
+<h4>Metals &amp; Conductors</h4>
+<p><code>Cu</code>, <code>Co</code>, <code>W</code>, <code>Ru</code>, <code>Mo</code>, <code>Ti</code>, <code>Ta</code>, <code>Al</code>, <code>Ir</code>, <code>silicide</code>, <code>barrier metal</code>, <code>metal stack</code></p>
+<h4>Dielectrics &amp; Films</h4>
+<p><code>SiN</code>, <code>SiO2</code>, <code>Si</code>, <code>SiGe</code>, <code>low-k</code>, <code>high-k</code>, <code>dielectric</code>, <code>passivation</code>, <code>oxide</code>, <code>nitride</code>, <code>carbide</code></p>
+<h4>Precursors &amp; Chemicals</h4>
+<p><code>precursor</code>, <code>metalorganic</code>, <code>halide</code>, <code>chloride</code>, <code>hydride</code>, <code>carbonyl</code>, <code>cyclopentadienyl</code>, <code>silane</code>, <code>disilacyclobutane</code></p>
+<h4>Photoresist &amp; Inhibitors</h4>
+<p><code>photoresist</code>, <code>EUV PR</code>, <code>metal-oxide PR</code>, <code>inhibitor</code>, <code>SAM</code>, <code>self-assembled monolayer</code></p>
+<h4>Carriers &amp; Slurries</h4>
+<p><code>slurry</code>, <code>pad</code>, <code>CMP slurry</code>, <code>wafer carrier</code></p>
+<h3>2-2-4. Equipment Component (장비·부품·하드웨어) — 약 25개</h3>
+<h4>Chamber Hardware</h4>
+<p><code>chamber</code>, <code>showerhead</code>, <code>pedestal</code>, <code>ESC</code>, <code>electrostatic chuck</code>, <code>edge ring</code>, <code>susceptor</code>, <code>liner</code>, <code>seal</code>, <code>O-ring</code>, <code>baffle</code>, <code>purge shield</code>, <code>contaminant trap</code>, <code>gas distribution plate</code>, <code>ion blocker</code></p>
+<h4>RF &amp; Power</h4>
+<p><code>RF</code>, <code>RF match</code>, <code>pulsed RF</code>, <code>DC bias</code>, <code>RF power splitter</code>, <code>impedance match</code>, <code>plasma source</code>, <code>microwave</code></p>
+<h4>Gas &amp; Fluid</h4>
+<p><code>MFC</code>, <code>gas delivery</code>, <code>precursor vessel</code>, <code>exhaust</code>, <code>valve</code>, <code>exhaust valve</code>, <code>throttle valve</code>, <code>recirculation</code>, <code>recycling</code></p>
+<h4>Robot &amp; Transport</h4>
+<p><code>robot</code>, <code>EFEM</code>, <code>load port</code>, <code>FOUP</code>, <code>OHT</code>, <code>transfer chamber</code>, <code>load lock</code>, <code>deliverer</code></p>
+<h4>Light Source &amp; Optics</h4>
+<p><code>laser</code>, <code>EUV source</code>, <code>tin droplet</code>, <code>multi-layer mirror</code>, <code>pellicle</code>, <code>reticle</code>, <code>mask</code></p>
+<h4>Thermal Control</h4>
+<p><code>heater</code>, <code>chiller</code>, <code>thermal management</code>, <code>cooling channel</code>, <code>thermal floating</code></p>
+<h3>2-2-5. Metrology (계측·검사 기법) — 약 20개</h3>
+<h4>Inspection Methods</h4>
+<p><code>SEM</code>, <code>e-beam</code>, <code>multi-beam e-beam</code>, <code>optical inspection</code>, <code>dark-field</code>, <code>bright-field</code>, <code>broadband plasma</code>, <code>defect inspection</code>, <code>pattern inspection</code>, <code>EUV reticle inspection</code></p>
+<h4>Spectroscopy &amp; Analysis</h4>
+<p><code>EDX</code>, <code>XRF</code>, <code>XRR</code>, <code>XPS</code>, <code>Raman</code>, <code>FTIR</code>, <code>ellipsometry</code>, <code>spectroscopic ellipsometry</code>, <code>OES</code>, <code>mass spectrometry</code></p>
+<h4>Position &amp; Geometry</h4>
+<p><code>scatterometry</code>, <code>OCD</code>, <code>CD-SEM</code>, <code>interferometer</code>, <code>laser interferometer</code>, <code>linear scale</code>, <code>overlay</code>, <code>alignment</code>, <code>Moiré</code>, <code>X-ray Moiré</code>, <code>Talbot-Lau</code></p>
+<h4>Sensing</h4>
+<p><code>magnetic field sensor</code>, <code>eddy current sensor</code>, <code>pressure sensor</code>, <code>temperature sensor</code></p>
+<h3>2-2-6. Device &amp; Structure (소자·구조·집적) — 약 15개</h3>
+<h4>Logic</h4>
+<p><code>GAA</code>, <code>gate-all-around</code>, <code>nanosheet</code>, <code>FinFET</code>, <code>CFET</code>, <code>MOSFET</code>, <code>transistor</code></p>
+<h4>Memory</h4>
+<p><code>DRAM</code>, <code>3D DRAM</code>, <code>NAND</code>, <code>3D NAND</code>, <code>vertical channel</code>, <code>charge trap</code>, <code>MRAM</code>, <code>MTJ</code>, <code>ReRAM</code>, <code>PCRAM</code>, <code>FeRAM</code>, <code>FeFET</code></p>
+<h4>Image Sensor</h4>
+<p><code>CIS</code>, <code>image sensor</code>, <code>photodiode</code>, <code>nanopillar</code>, <code>color filter</code></p>
+<h4>Power &amp; Special</h4>
+<p><code>IGBT</code>, <code>power MOSFET</code>, <code>SiC</code>, <code>GaN</code>, <code>HBT</code></p>
+<h4>Geometry</h4>
+<p><code>HAR</code>, <code>high aspect ratio</code>, <code>trench</code>, <code>via</code>, <code>recess</code>, <code>pillar</code></p>
+<h3>2-2-7. SW &amp; AI (소프트웨어·알고리즘·제어) — 약 15개</h3>
+<p><code>algorithm</code>, <code>machine learning</code>, <code>ML</code>, <code>AI</code>, <code>deep learning</code>, <code>neural network</code>, <code>Bayesian</code>, <code>Bayesian optimization</code>, <code>acquisition function</code>, <code>digital twin</code>, <code>virtual metrology</code>, <code>APC</code>, <code>ILC</code>, <code>iterative learning control</code>, <code>feedback control</code>, <code>feedforward control</code>, <code>process control</code>, <code>recipe optimization</code>, <code>endpoint algorithm</code>, <code>defect classification</code>, <code>image processing</code>, <code>IoU</code>, <code>boundary IoU</code>, <code>shape fitting</code>, <code>chamber diagnosis</code>, <code>RF ignition detection</code></p>
+<h3>2-2-8. Application Context (응용 맥락) — 약 10개</h3>
+<p><code>HBM</code>, <code>BEOL</code>, <code>FEOL</code>, <code>MEOL</code>, <code>interconnect</code>, <code>contact</code>, <code>S/D</code>, <code>source/drain</code>, <code>gate stack</code>, <code>spacer</code>, <code>inner spacer</code>, <code>STI</code>, <code>ILD</code>, <code>bonded wafer</code>, <code>multi-layer stack</code></p>
+<h3>2-2-9. Other 후보 영역 키워드 (참고용)</h3>
+<blockquote>
+<p>Other · Noise 분류 시에도 <code>키워드</code>는 채워야 한다. 다음 키워드는 Other 케이스 식별에 유용:</p>
+</blockquote>
+<p><code>AR/VR</code>, <code>waveguide</code>, <code>metalens</code>, <code>OLED</code>, <code>solar cell</code>, <code>MEMS</code>, <code>biotech</code>, <code>pharmaceutical</code>, <code>face authentication</code>, <code>NIR polarization</code>, <code>optical device</code>, <code>display lens</code></p>
+<hr />
+<h2>3. 마스터 분류 매트릭스 (9 공정단계 × 4 기술속성)</h2>
+<blockquote>
+<p><strong>참고</strong>: SW 카테고리는 도메인 횡단적이므로 매트릭스 별도 컬럼에 표시하지 않음. SW 분류1_부 결정 시 분류2_대(Etch/Depo/MI/Parts 등)에 따라 도메인 챕터에 매핑.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>공정단계 \ 속성</th>
+<th>Device (소자)</th>
+<th>Process (공정)</th>
+<th>Equipment (설비)</th>
+<th>Material (소재)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Litho</strong> 노광</td>
+<td>최종 패턴 구조체</td>
+<td>EUV Dry Dev, SADP 시퀀스</td>
+<td>EUV 광원, High-NA 광학계</td>
+<td>EUV Metal-Oxide PR, SAM Liner</td>
+</tr>
+<tr>
+<td><strong>Etch</strong> 식각</td>
+<td>HAR 홀·트렌치</td>
+<td>HAR Etch, ALE, Cryo Etch</td>
+<td>CCP/ICP 챔버, Pulsed RF</td>
+<td>Etch Gas, Inhibitor</td>
+</tr>
+<tr>
+<td><strong>Depo</strong> 증착</td>
+<td>Inner Spacer, 강유전체</td>
+<td>ALD/CVD, FCVD</td>
+<td>ALD 반응기, 클러스터 툴</td>
+<td>Precursor, SAM 억제제</td>
+</tr>
+<tr>
+<td><strong>CMP</strong> 연마</td>
+<td>Backside CMP 후 구조</td>
+<td>CMP Endpoint, 후면 CMP</td>
+<td>CMP 헤드, 와전류 센서</td>
+<td>CMP Slurry, Pad</td>
+</tr>
+<tr>
+<td><strong>Clean</strong> 세정</td>
+<td>세정 후 표면 재구성</td>
+<td>초임계 CO2, 플라즈마 건식</td>
+<td>초임계 유체 공급설비</td>
+<td>세정액, 초임계 CO2</td>
+</tr>
+<tr>
+<td><strong>IMP</strong> 이온주입</td>
+<td>도핑 프로파일, PN 접합</td>
+<td>RTP/Flash Anneal, PLAD</td>
+<td>빔라인 이온 소스, RTP 챔버</td>
+<td>이온 소스 가스</td>
+</tr>
+<tr>
+<td><strong>Pkg</strong> 패키징</td>
+<td>Hybrid Bonding 연결, TSV, HBM</td>
+<td>D2W 본딩, Stealth Dicing</td>
+<td>웨이퍼 정렬, Pre-bond 검사기</td>
+<td>본딩 패드, 언더필</td>
+</tr>
+<tr>
+<td><strong>MI</strong> 계측</td>
+<td>계측 타겟 구조</td>
+<td>결함 분류, 가상 계측</td>
+<td>Multi-beam e-Beam 검사기</td>
+<td>캘리브레이션 웨이퍼</td>
+</tr>
+<tr>
+<td><strong>Parts</strong> 설비부품</td>
+<td>기준/교정 웨이퍼</td>
+<td>챔버 클린, 예지 보전</td>
+<td>MagLev 로봇, ESC, RF Match</td>
+<td>Seal, ALD-Y2O3 코팅</td>
+</tr>
+<tr>
+<td><strong>Facility</strong> 팹유틸</td>
+<td>—</td>
+<td>배기 저감, 스크러버</td>
+<td>Foreline Abatement, Scrubber</td>
+<td>Gas Recycling</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>3-2. 키워드 추출 규칙 (v4.4 신설 · v9.2 고침 — <code>대표키워드</code> + <code>wintelips_AI요약_키워드</code> → <code>키워드</code>)</h2>
+<h3>3-2-1. 추출 대상과 우선순위</h3>
+<pre><code>1순위: 원문 청구항 1의 영어 명사 · 동사 (구조 · 소재 · 기법)
+2순위: 상세한 설명의 배경 · 과제 · 효과에 나오는 핵심 기술 용어
+3순위: 메타데이터 AI 요약(있으면)의 [기술분야] · [해결수단] 용어
+4순위: 분류2_소에 적은 세부 기술명
+</code></pre>
+<h3>3-2-2. 선정 절차</h3>
+<pre><code>Step 1. §2-2 표준 풀에서 정확히 맞는 용어를 먼저 고른다.
+Step 2. 분류2_대 · 분류2_중 이름과 같은 말은 뺀다
+        (예: 분류2_대=Depo · 분류2_중=ALD이면 depo, ALD 를 넣지 않는다. area-selective deposition 같은 구체 기법은 넣는다).
+Step 3. 연상되는 다른 도메인을 넣는다 (§4-7-7 — 예: MI로 분류한 접합 정렬 검사 → hybrid bonding, Parts로 분류한 식각용 샤워헤드 → etch).
+Step 4. 표준 풀에 없는 신기술은 §3-2-3 정규화 후 추가.
+Step 5. 5~8개로 정리(쉼표+공백), 중복 · 의미 약한 일반어(method, device, system) 제외.
+</code></pre>
+<h3>3-2-3. 정규화 규칙 (표준 풀에 없는 키워드 추가 시)</h3>
+<table>
+<thead>
+<tr>
+<th>규칙</th>
+<th>처리</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>소문자 원칙</strong></td>
+<td>일반 명사 · 동사는 소문자</td>
+<td><code>bonding</code>, <code>selective</code> (✗ Bonding)</td>
+</tr>
+<tr>
+<td><strong>약어는 대문자 유지</strong></td>
+<td>산업 표준 약어</td>
+<td><code>EUV</code>, <code>RF</code>, <code>SEM</code>, <code>TSV</code> (✗ euv)</td>
+</tr>
+<tr>
+<td><strong>하이픈 규칙</strong></td>
+<td>합성어는 하이픈, 풀어쓰기는 공백</td>
+<td><code>area-selective deposition</code>, <code>bottom-up fill</code></td>
+</tr>
+<tr>
+<td><strong>원소 기호</strong></td>
+<td>화학식 · 원소는 원어 표기</td>
+<td><code>Cu</code>, <code>Mo</code>, <code>SiN</code>, <code>H2</code></td>
+</tr>
+<tr>
+<td><strong>명사형 우선</strong></td>
+<td><code>gap-fill</code>(명사) &gt; <code>gap-filling</code></td>
+<td></td>
+</tr>
+<tr>
+<td><strong>구두점 금지</strong></td>
+<td>키워드 안에 쉼표 · 세미콜론 · 따옴표 금지</td>
+<td><code>CO2 displacement</code> ✓</td>
+</tr>
+<tr>
+<td><strong>한국어 금지</strong></td>
+<td>모든 키워드는 영문</td>
+<td>"본딩" ✗ → <code>bonding</code> ✓</td>
+</tr>
+</tbody>
+</table>
+<h3>3-2-4. 작성 패턴 예시</h3>
+<table>
+<thead>
+<tr>
+<th>특허 유형</th>
+<th>분류</th>
+<th>키워드 예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>공정 방법</td>
+<td>Depo &gt; ALD</td>
+<td><code>area-selective deposition, inhibitor, Cl radical, recess, precursor</code></td>
+</tr>
+<tr>
+<td>설비 부품</td>
+<td>Parts &gt; Gas Delivery</td>
+<td><code>showerhead, gas hole, etch, plasma uniformity, faceplate</code></td>
+</tr>
+<tr>
+<td>소자 구조</td>
+<td>Device &gt; CIS</td>
+<td><code>image sensor, nanopillar, color filter, air gap, photodiode</code></td>
+</tr>
+<tr>
+<td>계측</td>
+<td>MI &gt; Overlay</td>
+<td><code>scatterometry, asymmetric placement, etch tilt, diffraction</code></td>
+</tr>
+<tr>
+<td>SW</td>
+<td>MI &gt; Defect Inspection</td>
+<td><code>machine learning, defect classification, IoU, SEM, shape fitting</code></td>
+</tr>
+<tr>
+<td>접합 + 측정 (횡단)</td>
+<td>MI &gt; Overlay</td>
+<td><code>hybrid bonding, X-ray, Moiré, alignment mark, multi-layer stack</code></td>
+</tr>
+<tr>
+<td>Other / Noise</td>
+<td>Other</td>
+<td><code>quantum device, superconducting qubit, coherence</code></td>
+</tr>
+</tbody>
+</table>
+<h3>3-2-5. 왜 필요한가</h3>
+<p>분류2_대는 하나만 고르지만 키워드는 여러 도메인을 함께 담는다. "본딩 관련 모든 특허"를 찾을 때 Pkg뿐 아니라 MI(본딩 정렬 검사) · Parts(본딩 장비 부품)까지 <code>bonding</code> 키워드로 함께 잡힌다.</p>
+<h3>3-2-6. 자가 점검 (출력 직전)</h3>
+<pre><code>[ ] 키워드가 공란이 아닌가, 5~8개인가?
+[ ] 분류2_대 · 분류2_중 이름과 같은 말을 넣지 않았는가?
+[ ] 모두 영문인가? 키워드 안에 쉼표 · 따옴표 · 줄바꿈이 없는가?
+[ ] 쉼표+공백(&quot;, &quot;)으로 구분했는가?
+</code></pre>
+<hr />
+<h2>4. Decision Logic (분류 판단 순서)</h2>
+<h3>STEP A — 분류1 판단 (독립항 주어 기반, 6대 속성)</h3>
+<pre><code>A1. 독립항 주어가 &quot;a composition / precursor / slurry / photoresist comprising&quot;?
+    YES → Material 확정
+    NO → A2
+
+A2. 독립항 주어가 &quot;a semiconductor device / transistor / memory cell / structure comprising&quot;?
+    YES → Device 확정 (분류2는 §1-4 — 소자 타입이 청구 대상이면 Device &gt; 소자 타입, 아니면 공정 도메인)
+    NO → A3
+
+A3. 독립항 주어가 &quot;a computer program product / non-transitory computer-readable medium /
+        a system comprising one or more processing circuitries configured to: 
+        [analyze / generate / determine / classify / predict]&quot;?
+    또는 독립항이 물리 공정 단계 없이 데이터 처리·신호 분석·ML 모델·제어 알고리즘 자체 청구?
+    YES → SW 확정
+    NO → A4
+
+A4. 독립항이 &quot;a method comprising:&quot; 형식인 경우 (Process 후보):
+
+    A4-1. SW 재판별 (v4.1 강화): 모든 단계가 데이터 처리/계산이고 물리 공정 0개?
+        - &quot;obtaining/receiving data&quot; (데이터 입력)
+        - &quot;determining/calculating/computing by a [hardware] computer/processor&quot;
+        - &quot;outputting/generating result&quot; (결과 출력)
+        → 모든 단계가 위에 해당하면 → SW 확정
+        → 물리 공정 단계가 1개라도 있으면 → A4-2
+
+    A4-2. 소자 형성 방법 판별 (v4.1 신설): &quot;method of forming/manufacturing a [device]&quot; 패턴?
+        - 단일 공정 단계만(etching only / depositing only / cleaning only) → Process 확정
+        - 다단계 통합 프로세스 플로우로 특정 소자 구조체 완성
+          (예: deposit → etch → fill → planarize → 최종 소자 구조) → Process(주) / Device(부) 확정
+          (🆕 v9.2: 분류2는 §1-4 — 소자 타입이 청구 대상이면 Device &gt; 소자 타입, 아니면 공정 도메인)
+
+    A4-3. 일반 공정 방법 → Process 확정
+
+A5. 독립항 주어가 &quot;an apparatus / system / tool / chamber [physical components]&quot;?
+    (물리적 부품·하드웨어 구성이 핵심)
+    YES → Equipment 확정
+    NO → Other 플래그 (섹션 5)
+</code></pre>
+<p><strong>중요 — SW vs Equipment 구분</strong>: 독립항이 <code>system comprising</code>으로 시작해도, 핵심 청구 대상이:
+- <strong>물리 부품</strong> (chamber, robot, seal, electrode 등) → Equipment
+- <strong>알고리즘/ML 모델/제어 로직</strong> (processing circuitries configured to...) → SW</p>
+<p><strong>중요 — SW vs Process 구분 (v4.1 강화)</strong>: <code>method comprising</code>으로 시작해도, 모든 단계가 <strong>데이터 처리/계산만</strong>(obtain → determine → output)이고 물리 공정 행위(코팅/식각/측정 빔 조사 등)가 0개이면 <strong>SW</strong>. 청구항에 <code>by a hardware computer system</code> 또는 <code>by a processor</code>가 명시되어 있으면 SW 강한 신호.</p>
+<p><strong>중요 — Device vs Process 구분 (v4.1 신설 · v9.2 고침)</strong>: <code>method of forming/manufacturing a [device]</code> 패턴은 신중히 판별:
+- <strong>단일 공정</strong>(etching/depositing/cleaning 중 하나만) → Process
+- <strong>통합 프로세스 플로우로 특정 소자 구조 완성</strong> → Process(주) / Device(부) (§1-4 규칙 1 — 청구항 1이 방법이면 분류1_주는 Process)
+  - 판별 신호: 청구항 마지막 단계가 "the resulting structure has X" 또는 다단계 시퀀스(deposit + etch + fill 등)로 완성된 소자 구조를 명시</p>
+<h3>STEP B — 분류2 대분류 판단 (키워드 + CPC 조합)</h3>
+<table>
+<thead>
+<tr>
+<th>대분류</th>
+<th>청구항/wintelips AI 요약 키워드</th>
+<th>우선 확인 CPC 접두사</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Litho</strong></td>
+<td>EUV, lithography, exposing, photoresist, reticle, overlay, patterning, mask, edge bead</td>
+<td><code>G03F-7/</code>, <code>H10P-076/</code>, <code>H05G-2/</code></td>
+</tr>
+<tr>
+<td><strong>Etch</strong></td>
+<td>etching, plasma etch, HAR, ALE, aspect ratio, selective etch, trench, profile control</td>
+<td><code>H01J-37/32</code>, <code>C23F-4/</code>, <code>H10P-050/</code></td>
+</tr>
+<tr>
+<td><strong>Depo</strong></td>
+<td>depositing, ALD, CVD, PEALD, gap-fill, selective deposition, precursor, flowable, plating, silicide</td>
+<td><code>C23C-16/</code>, <code>C23C-14/</code>, <code>H10P-014/</code>, <code>C30B-25/</code>, <code>C25D-</code></td>
+</tr>
+<tr>
+<td><strong>CMP</strong></td>
+<td>chemical mechanical polishing, CMP, slurry, polishing pad, endpoint, eddy current</td>
+<td><code>H01L-21/321</code>, <code>H10P-052/</code></td>
+</tr>
+<tr>
+<td><strong>Clean</strong></td>
+<td>cleaning, rinse, drying, supercritical, pattern collapse, megasonic, in-situ chamber clean</td>
+<td><code>H01L-21/02</code>, <code>C23G-5/</code>, <code>H10P-070/</code></td>
+</tr>
+<tr>
+<td><strong>IMP</strong></td>
+<td>implanting, annealing, RTP, doping, ion beam, activation</td>
+<td><code>H01L-21/265</code>, <code>H01L-21/324</code>, <code>H10P-030/</code>, <code>H10P-032/</code></td>
+</tr>
+<tr>
+<td><strong>Pkg</strong></td>
+<td>bonding, TSV, RDL, chiplet, HBM, interposer, fan-out, hybrid bonding, BSPD, dicing, edge trimming, chamfer, bonded wafer, backgrinding</td>
+<td><code>H01L-21/18</code>, <code>H01L-25/</code>, <code>H10W-0</code>, <code>H10P-054/</code>, <code>H10P-056/</code>, <code>H10P-058/</code></td>
+</tr>
+<tr>
+<td><strong>MI</strong></td>
+<td>inspection, metrology, overlay, CD-SEM, defect, scatterometry, e-beam, virtual metrology, interferometer</td>
+<td><code>G03F-7/706</code>, <code>G06V-10/</code>, <code>G01N-21/</code>, <code>H10P-074/</code>, <code>H01J-37/28</code></td>
+</tr>
+<tr>
+<td><strong>Parts</strong></td>
+<td>transfer, robot, EFEM, RF match, chuck, susceptor, seal, showerhead, baffle, purge shield, edge ring, heater</td>
+<td><code>H01L-21/677</code>, <code>H01J-37/32183</code>, <code>H10P-072/</code>, <code>H10W-040/</code>, <code>H10W-076/</code></td>
+</tr>
+<tr>
+<td><strong>Facility</strong></td>
+<td>exhaust abatement, scrubber, foreline, gas recycling, dilution, He recovery</td>
+<td><code>H10P-088/</code>, exhaust/abatement 관련</td>
+</tr>
+</tbody>
+</table>
+<h3>4-3. CPC → 분류2 통합 매핑 참조표</h3>
+<p>CPC 코드의 <strong>앞 7~8자리</strong>까지만 확인. 뒷자리 세부 서브그룹은 매칭 불필요.</p>
+<h4>4-3-1. 공정·장치 관련 CPC</h4>
+<table>
+<thead>
+<tr>
+<th>CPC 접두사</th>
+<th>공식 정의 요약</th>
+<th>기본 매핑</th>
+<th>분류1 힌트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>H10P-010/</code></td>
+<td>웨이퍼/기판/부품 결합</td>
+<td>Pkg</td>
+<td>Process/Equipment</td>
+</tr>
+<tr>
+<td><code>H10P-014/</code></td>
+<td>재료 형성 (층·기둥)</td>
+<td>Depo</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-030/</code></td>
+<td>이온 주입</td>
+<td>IMP</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-032/</code></td>
+<td>도펀트 확산</td>
+<td>IMP</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-034/</code></td>
+<td>전자기/입자 방사선 조사</td>
+<td>Litho 또는 IMP (문맥 확인)</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-036/</code></td>
+<td>Gettering (불순물 포집)</td>
+<td>IMP 또는 Clean (문맥)</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-050/</code></td>
+<td>에칭</td>
+<td>Etch</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-052/</code></td>
+<td>분쇄·랩핑·연마</td>
+<td><strong>CMP 또는 Pkg (문맥 확인 필수)</strong> — 섹션 4-4 참조</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-054/</code></td>
+<td>절단·분리</td>
+<td>Pkg (Dicing)</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-056/</code></td>
+<td>디본딩</td>
+<td>Pkg</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-058/</code></td>
+<td>다이싱·싱귤레이션</td>
+<td>Pkg</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-070/</code></td>
+<td>세정</td>
+<td>Clean</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-072/</code></td>
+<td>웨이퍼 취급·유지 (처리 중)</td>
+<td>Parts (문맥 따라 MI/Clean/Etch 가능)</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>H10P-074/</code></td>
+<td>제조 중 테스트·측정</td>
+<td>MI</td>
+<td>Equipment/Process</td>
+</tr>
+<tr>
+<td><code>H10P-076/</code></td>
+<td>마스크 제조·리소그래피</td>
+<td>Litho</td>
+<td>Process/Equipment</td>
+</tr>
+<tr>
+<td><code>H10P-090/</code></td>
+<td>웨이퍼 보강·전처리</td>
+<td>Parts (문맥 따라 Pkg 가능)</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H10P-095/</code></td>
+<td>기타 제조 공정/장치</td>
+<td>(문맥 확인 필수)</td>
+<td>Process/Equipment</td>
+</tr>
+<tr>
+<td><code>H01L-21/02</code></td>
+<td>웨이퍼 표면 처리</td>
+<td>Clean 또는 Depo (문맥)</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H01L-21/18</code></td>
+<td>본딩</td>
+<td>Pkg</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H01L-21/265</code></td>
+<td>이온 주입</td>
+<td>IMP</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H01L-21/321</code></td>
+<td>CMP</td>
+<td><strong>CMP 또는 Pkg (문맥 확인 필수)</strong> — 섹션 4-4 참조</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H01L-21/324</code></td>
+<td>어닐링·열처리</td>
+<td>IMP</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>H01L-21/677</code></td>
+<td>웨이퍼 이송</td>
+<td>Parts (Transport/Stage)</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>H01J-37/32</code></td>
+<td>플라즈마 처리 일반</td>
+<td>Etch (또는 Depo/Clean 문맥)</td>
+<td>Equipment/Process</td>
+</tr>
+<tr>
+<td><code>H01J-37/32183</code></td>
+<td>RF 임피던스 매칭</td>
+<td>Parts (Power/RF)</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>H01J-37/28</code></td>
+<td>전자빔 장치</td>
+<td>MI</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>C23C-16/</code></td>
+<td>기체상 증착 (CVD/ALD)</td>
+<td>Depo</td>
+<td>Process/Equipment</td>
+</tr>
+<tr>
+<td><code>C23C-14/</code></td>
+<td>진공 증착 (PVD)</td>
+<td>Depo</td>
+<td>Process/Equipment</td>
+</tr>
+<tr>
+<td><code>C23F-4/</code></td>
+<td>건식 식각</td>
+<td>Etch</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>C23F-1/</code></td>
+<td>습식 식각</td>
+<td>Etch</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>C23G-5/</code></td>
+<td>금속 표면 세정</td>
+<td>Clean</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>C30B-25/</code></td>
+<td>에피택시 성장</td>
+<td>Depo</td>
+<td>Process</td>
+</tr>
+<tr>
+<td><code>C25D-</code></td>
+<td>전해 도금</td>
+<td>Depo (또는 Pkg 본딩)</td>
+<td>Process/Equipment</td>
+</tr>
+<tr>
+<td><code>G03F-7/</code></td>
+<td>리소그래피·포토레지스트</td>
+<td>Litho</td>
+<td>Process/Equipment/Material</td>
+</tr>
+<tr>
+<td><code>G03F-7/706</code></td>
+<td>리소그래피 계측·검사</td>
+<td>MI</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>G03F-7/70</code></td>
+<td>리소그래피 장치</td>
+<td>Litho</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>G01N-21/</code></td>
+<td>광학 검사</td>
+<td>MI</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>G01N-23/</code></td>
+<td>X선·전자선 검사</td>
+<td>MI</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>G06V-10/</code></td>
+<td>이미지 인식·비전 AI</td>
+<td>MI</td>
+<td>Equipment (AI) / SW</td>
+</tr>
+<tr>
+<td><code>G06N-</code></td>
+<td>AI/머신러닝 일반</td>
+<td>SW · MI</td>
+<td>SW/Equipment</td>
+</tr>
+<tr>
+<td><code>G06T-</code></td>
+<td>영상 처리</td>
+<td>(매핑표 외) MI 또는 SW (문맥)</td>
+<td>SW</td>
+</tr>
+<tr>
+<td><code>G05B-</code></td>
+<td>제어 시스템</td>
+<td>Parts · MI · SW</td>
+<td>SW/Equipment</td>
+</tr>
+<tr>
+<td><code>H05G-2/</code></td>
+<td>EUV 광원</td>
+<td>Litho</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>H05H-1/</code></td>
+<td>플라즈마 발생</td>
+<td>Etch/Depo 또는 Parts (Power/RF)</td>
+<td>Equipment</td>
+</tr>
+</tbody>
+</table>
+<h4>4-3-2. 소자 관련 CPC</h4>
+<blockquote>
+<p>🆕 <strong>v9.2 주의</strong>: '기본 매핑'의 괄호 안 이름(SRAM · ROM · 3D IC 등)은 설명이다. 분류2_대=Device와 소자 타입 중분류는 <strong>소자 타입(6종)이 청구 대상 그 자체일 때만</strong> 쓴다(§1-4). SRAM → <code>Logic</code>, 3D DRAM · 3D FeFET → <code>DRAM</code> · <code>New Memory</code>. 수동 소자 · 다이오드 · BJT · 다중 소자 어셈블리 · 3D 집적 장치처럼 6종이 아니면 공정 도메인 표준값(예 <code>Pkg &gt; Chiplet/3D IC</code>)으로 보낸다.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>CPC 접두사</th>
+<th>공식 정의 요약</th>
+<th>기본 매핑</th>
+<th>분류1 힌트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>H10B-010/</code></td>
+<td>SRAM</td>
+<td>Device (SRAM)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10B-012/</code></td>
+<td>DRAM</td>
+<td>Device (DRAM / 3D DRAM)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10B-020/</code></td>
+<td>ROM</td>
+<td>Device (ROM)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10B-041/</code></td>
+<td>EEPROM / NAND (플로팅 게이트)</td>
+<td>Device (3D NAND)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10B-043/</code></td>
+<td>EEPROM (전하 포획 게이트)</td>
+<td>Device (CTF NAND)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10B-051/</code></td>
+<td>FeRAM (강유전체 트랜지스터)</td>
+<td>Device (3D FeFET)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10B-053/</code></td>
+<td>FeRAM (강유전체 커패시터)</td>
+<td>Device (FeRAM)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10B-061/</code></td>
+<td>MRAM</td>
+<td>Device (MRAM/STT-MRAM)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10B-063/</code></td>
+<td>ReRAM / PCRAM</td>
+<td>Device (ReRAM/PCM)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10B-080/</code></td>
+<td>메모리 다중 장치 어셈블리</td>
+<td>Pkg (HBM 스택 등 — 소자 타입 없는 적층 구조, §1-4 규칙 3)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10D-001/</code></td>
+<td>저항기·커패시터·인덕터</td>
+<td>Device (수동 소자)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10D-008/</code></td>
+<td>다이오드</td>
+<td>Device</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10D-010/</code></td>
+<td>BJT</td>
+<td>Device</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10D-012/</code></td>
+<td>IGBT</td>
+<td>Device (전력 소자)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10D-018/</code></td>
+<td>사이리스터</td>
+<td>Device (전력 소자)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10D-030/</code></td>
+<td><strong>FET (GAA, FinFET, CFET 포함)</strong></td>
+<td>Device (GAA/CFET)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10D-044/</code></td>
+<td>전하 전송 장치 (CCD)</td>
+<td>Device</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10D-062/</code></td>
+<td>반도체 본체·영역 구조</td>
+<td>Device (구조 세부)</td>
+<td>Device (청구항이 method면 Process)</td>
+</tr>
+<tr>
+<td><code>H10D-064/</code></td>
+<td>전극</td>
+<td>Device (구조 세부)</td>
+<td>Device (청구항이 method면 Process)</td>
+</tr>
+<tr>
+<td><code>H10D-080/</code></td>
+<td>다중 소자 어셈블리</td>
+<td>Device</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10D-084/</code></td>
+<td>반도체 기판 집적 장치</td>
+<td>Device (IC 집적)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10D-086/</code></td>
+<td>SOI 집적 장치</td>
+<td>Device (SOI)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10D-088/</code></td>
+<td><strong>3D 집적 장치</strong></td>
+<td>Device (3D IC) 또는 Pkg</td>
+<td>Device/Process</td>
+</tr>
+</tbody>
+</table>
+<h4>4-3-3. 패키징·인터커넥트 관련 CPC</h4>
+<table>
+<thead>
+<tr>
+<th>CPC 접두사</th>
+<th>공식 정의 요약</th>
+<th>기본 매핑</th>
+<th>분류1 힌트</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>H10W-010/</code></td>
+<td>분리 영역 (Isolation)</td>
+<td>Device 또는 Pkg</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10W-015/</code></td>
+<td>고농도 도핑 매립 영역</td>
+<td>Device (BSPD) 또는 Pkg</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10W-020/</code></td>
+<td>상호 접속 (Interconnect)</td>
+<td>Pkg (BEOL) — 청구항이 박막 갭필이면 Depo (섹션 4-5 참조)</td>
+<td>Device/Process</td>
+</tr>
+<tr>
+<td><code>H10W-040/</code></td>
+<td>열 보호·열 제어</td>
+<td>Parts (Thermal)</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>H10W-042/</code></td>
+<td>장치 보호</td>
+<td>Parts</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>H10W-044/</code></td>
+<td>임피던스 제어·정합</td>
+<td>Parts (Power/RF)</td>
+<td>Equipment</td>
+</tr>
+<tr>
+<td><code>H10W-046/</code></td>
+<td>정렬·식별 마크</td>
+<td>MI (Alignment Mark)</td>
+<td>Device</td>
+</tr>
+<tr>
+<td><code>H10W-070/</code></td>
+<td>패키지 기판·인터포저·RDL</td>
+<td>Pkg — 청구항이 박막 갭필이면 Depo (섹션 4-5 참조)</td>
+<td>Device/Process</td>
+</tr>
+<tr>
+<td><code>H10W-072/</code></td>
+<td>패키지 내 상호 연결</td>
+<td>Pkg (TSV/Wire Bond)</td>
+<td>Device/Process</td>
+</tr>
+<tr>
+<td><code>H10W-074/</code></td>
+<td>캡슐화 (보호 코팅)</td>
+<td>Pkg (EMC/Underfill)</td>
+<td>Material/Process</td>
+</tr>
+<tr>
+<td><code>H10W-076/</code></td>
+<td>컨테이너·씰 (Seal)</td>
+<td>Parts (Chamber Body/Seal) 또는 Pkg</td>
+<td>Equipment/Material</td>
+</tr>
+<tr>
+<td><code>H10W-080/</code></td>
+<td><strong>칩·웨이퍼·기판 직접 결합 (Hybrid Bonding)</strong></td>
+<td>Pkg</td>
+<td>Process/Equipment</td>
+</tr>
+<tr>
+<td><code>H01L-25/</code></td>
+<td>칩 조립·3D IC</td>
+<td>Pkg</td>
+<td>Device/Process</td>
+</tr>
+<tr>
+<td><code>H01L-23/</code></td>
+<td>패키지 구조·인터커넥트</td>
+<td>Pkg</td>
+<td>Device</td>
+</tr>
+</tbody>
+</table>
+<h4>4-3-4. 유기·광전·기타 소자 CPC (Other 후보 영역)</h4>
+<blockquote>
+<p><strong>주의</strong>: 아래 코드들은 반도체 설비사 주력 영역(메모리/로직) <strong>밖</strong>에 있을 가능성이 높습니다. 매핑은 제공하되, AI요약과 청구항을 반드시 교차 확인하고 설비사 부대 사업이면 <strong>Other</strong> 처리 우선 검토.</p>
+</blockquote>
+<table>
+<thead>
+<tr>
+<th>CPC 접두사</th>
+<th>공식 정의 요약</th>
+<th>기본 매핑</th>
+<th>분류1 / 비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>H10K-010/</code> ~ <code>H10K-019/</code></td>
+<td>유기 트랜지스터·집적</td>
+<td>Device (유기)</td>
+<td>Other 후보</td>
+</tr>
+<tr>
+<td><code>H10K-030/</code> ~ <code>H10K-039/</code></td>
+<td>유기 방사선 민감·이미지 센서</td>
+<td>Device (유기)</td>
+<td>Other 후보</td>
+</tr>
+<tr>
+<td><code>H10K-050/</code> ~ <code>H10K-065/</code></td>
+<td><strong>OLED 발광 소자·디스플레이</strong></td>
+<td>Device (OLED)</td>
+<td><strong>Other</strong> 후보</td>
+</tr>
+<tr>
+<td><code>H10K-071/</code></td>
+<td>유기 소자 제조</td>
+<td>Process (OLED 공정)</td>
+<td><strong>Other</strong> 후보</td>
+</tr>
+<tr>
+<td><code>H10K-085/</code> ~ <code>H10K-102/</code></td>
+<td>유기 재료·구성</td>
+<td>Material/Device (유기)</td>
+<td><strong>Other</strong> 후보</td>
+</tr>
+<tr>
+<td><code>H10N-010/</code> ~ <code>H10N-019/</code></td>
+<td>열전 소자·집적</td>
+<td>Device</td>
+<td>Other 후보 (범위 밖)</td>
+</tr>
+<tr>
+<td><code>H10N-030/</code> ~ <code>H10N-039/</code></td>
+<td>압전·전기변형·MEMS</td>
+<td>Device (MEMS)</td>
+<td>Other 후보 (범위 밖)</td>
+</tr>
+<tr>
+<td><code>H10N-050/</code> ~ <code>H10N-059/</code></td>
+<td>갈바노자기·홀 효과</td>
+<td>Device (센서)</td>
+<td>Other 후보</td>
+</tr>
+<tr>
+<td><code>H10N-060/</code> ~ <code>H10N-069/</code></td>
+<td>초전도 장치</td>
+<td>Device (양자/초전도)</td>
+<td>Other 후보</td>
+</tr>
+<tr>
+<td><code>H10N-070/</code> ~ <code>H10N-097/</code></td>
+<td>기타 고체 상태 소자</td>
+<td>Device</td>
+<td>(문맥 확인)</td>
+</tr>
+<tr>
+<td><code>H10F-010/</code> ~ <code>H10F-019/</code></td>
+<td><strong>태양전지·광전지</strong></td>
+<td>Device (태양전지)</td>
+<td><strong>Other</strong> 후보</td>
+</tr>
+<tr>
+<td><code>H10F-030/</code> ~ <code>H10F-039/</code></td>
+<td><strong>광 검출기·이미지 센서</strong></td>
+<td>Device (CIS/CCD)</td>
+<td>CIS는 범위 내, <strong>메타렌즈·나노필러 등 광학 부품 본질이면 Other</strong></td>
+</tr>
+<tr>
+<td><code>H10F-055/</code></td>
+<td>방사선+광원 결합 장치</td>
+<td>Device</td>
+<td>Other 후보</td>
+</tr>
+<tr>
+<td><code>H10F-071/</code> ~ <code>H10F-077/</code></td>
+<td>광전지·광센서 제조·구성</td>
+<td>Process/Device</td>
+<td>CIS 공정은 범위 내</td>
+</tr>
+<tr>
+<td><code>G02B-</code></td>
+<td><strong>광학 회절격자·렌즈·광섬유 (AR/VR 광학)</strong></td>
+<td>Other (광학 부품)</td>
+<td><strong>Other</strong> 후보</td>
+</tr>
+<tr>
+<td><code>G02C-</code></td>
+<td><strong>안경/도파관-렌즈 (AR/VR 헤드셋)</strong></td>
+<td>Other (광학 부품)</td>
+<td><strong>Other</strong> 후보</td>
+</tr>
+</tbody>
+</table>
+<h3>4-3-5. CPC 매핑 활용 규칙</h3>
+<ol>
+<li><strong>접두사 우선 매칭</strong>: <code>H10P-050/12</code> → 앞 8자리 <code>H10P-050/</code>만 보고 Etch로 결정. 뒷자리 무시.</li>
+<li><strong>복수 CPC 처리 (우선순위 규칙)</strong>: <code>Current CPC All</code>에 여러 코드가 병기된 경우, <strong>맨 앞에 위치한 메인 CPC를 최우선</strong> 활용. 가장 최근 재배정된 CPC로 해당 특허에 가장 알맞은 분류임. 메인 CPC가 2개 이상이어도 <strong>맨 앞의 것 우선</strong>. 모호한 경우에만 두 번째, 세 번째 CPC를 순차 참고.</li>
+<li><strong>"(문맥 확인)" 표시 코드</strong>: CPC만으로 대분류 확정 불가. 청구항 + wintelips AI 요약으로 최종 판단.</li>
+<li><strong>"Other 후보" 표시 코드</strong>: 반도체 설비사 주력 밖 영역(OLED, 태양전지, MEMS, AR/VR 광학 등). 설비사 부대 사업 특허인지 섹션 5 트리거로 확인.</li>
+<li><strong>CPC와 청구항 충돌</strong>: 항상 <strong>청구항이 우선</strong> — 상세 처리 룰은 <strong>섹션 4-5 참조</strong>.</li>
+<li><strong>매핑표 외 CPC</strong> (G06T, G05B, G06V-40 등): 청구항·요약 기반으로 카테고리를 정한다.</li>
+</ol>
+<hr />
+<h2>4-4. 경계 케이스 로직 (Bonded Wafer Edge Trimming / Chamfer Removal)</h2>
+<p>특정 기술군은 표면적으로 CMP(연마)처럼 보이지만 <strong>실질은 어드밴스드 패키징의 일부</strong>로 분류해야 정확합니다.</p>
+<h3>4-4-1. 판단 로직</h3>
+<p>CPC가 <code>H10P-052/</code> 또는 <code>H01L-21/321</code>인 특허는 다음 순서로 검증:</p>
+<pre><code>Step 1. 독립항 대상 웨이퍼가 '단일 웨이퍼' vs '접합 웨이퍼(Bonded Wafer)'?
+    ├─ 단일 웨이퍼 → CMP 정상 매핑
+    └─ 접합 웨이퍼 → Step 2
+
+Step 2. 청구항/요약에 아래 키워드 등장?
+    - &quot;Bonded Wafer&quot; / &quot;접합 웨이퍼&quot; / &quot;결합 웨이퍼&quot;
+    - &quot;Chamfer&quot; / &quot;모따기&quot; / &quot;Chamfered portion&quot;
+    - &quot;Edge Trimming&quot; / &quot;외주부 제거&quot;
+    - &quot;First Wafer / Second Wafer&quot; (제1·제2 웨이퍼 조합)
+    - &quot;Bonding force / 결합력 약화&quot;
+    ├─ YES → 분류2: Pkg &gt; Hybrid Bonding (분류2_소 Edge Trimming / Chamfer Removal)
+    └─ NO  → CMP 정상 매핑
+</code></pre>
+<h3>4-4-2. 연관 기술 구분표</h3>
+<table>
+<thead>
+<tr>
+<th>기술</th>
+<th>대상</th>
+<th>분류2_대</th>
+<th>분류2_중</th>
+<th>분류2_소</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>일반 웨이퍼 연마 (박막화)</td>
+<td>단일 웨이퍼</td>
+<td>CMP</td>
+<td><code>Metal/Dielectric CMP</code></td>
+<td>Cu CMP / STI CMP 등</td>
+</tr>
+<tr>
+<td>후면 CMP (BSPD 준비)</td>
+<td>단일 웨이퍼 후면</td>
+<td>CMP</td>
+<td><code>Metal/Dielectric CMP</code></td>
+<td>Backside CMP (BSPD)</td>
+</tr>
+<tr>
+<td><strong>본딩 후 외주부 그라인딩</strong></td>
+<td><strong>접합 웨이퍼</strong></td>
+<td><strong>Pkg</strong></td>
+<td><strong><code>Hybrid Bonding</code></strong></td>
+<td><strong>Edge Trimming</strong></td>
+</tr>
+<tr>
+<td><strong>본딩 후 모따기 제거</strong></td>
+<td><strong>접합 웨이퍼 외주부</strong></td>
+<td><strong>Pkg</strong></td>
+<td><strong><code>Hybrid Bonding</code></strong></td>
+<td><strong>Chamfer Removal</strong></td>
+</tr>
+<tr>
+<td>웨이퍼 다이싱/싱귤레이션</td>
+<td>완성 웨이퍼</td>
+<td>Pkg</td>
+<td><code>Dicing/Singulation</code></td>
+<td>Wafer Dicing / Laser Stealth Dicing</td>
+</tr>
+<tr>
+<td>백그라인딩 (단일 웨이퍼 박막화 + 표면 개선)</td>
+<td>단일 웨이퍼</td>
+<td>Pkg</td>
+<td><code>Backgrinding</code></td>
+<td>원뿔면 유지 테이블 백그라인딩</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>4-5. CPC vs 청구항 충돌 처리 룰 (v4.0 신설)</h2>
+<h3>4-5-1. 핵심 룰: "청구항 우선 원칙"</h3>
+<blockquote>
+<p><strong>CPC 코드와 청구항(독립항·요약·발명의 효과)이 다른 카테고리를 가리킬 때 분류2 결정은 청구항을 우선한다. 충돌은 <code>분류근거</code>에 짧게 적고 확신도를 <code>M</code>으로 둘 수 있다.</strong></p>
+</blockquote>
+<p>분류근거 표기 예:
+- <code>청구항은 Si 식각, CPC는 증착 — 청구항 우선</code>
+- <code>CPC는 웨이퍼 취급이나 청구항이 SEM 결함 검출</code></p>
+<h3>4-5-2. 빈발 충돌 패턴 (5개 사례)</h3>
+<blockquote>
+<p>⚠️ <strong>LLM 주의 사항</strong>: 아래 사례 표의 출원번호는 가이드 작성 시 참고한 <strong>실제 사례 기록</strong>입니다. 이 출원번호의 분류 결과를 그대로 베끼지 마십시오. 분류는 항상 첨부 원문만을 근거로 수행합니다.</p>
+</blockquote>
+<h4>패턴 A: H10P-014 (Depo 매핑) ↔ 청구항이 식각/세정</h4>
+<table>
+<thead>
+<tr>
+<th>사례</th>
+<th>청구항 본질</th>
+<th>결정</th>
+<th>처리</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19/354046 (TEL) — CPC H10P-014/6529</td>
+<td>Si 식각 (UV-Cl2 라디칼)</td>
+<td><strong>Etch</strong></td>
+<td>청구항 동사 <code>etching</code> 우선</td>
+</tr>
+<tr>
+<td>18/917917 (AMAT) — CPC H10P-014</td>
+<td>Mo 갭필 (박막 형성)</td>
+<td><strong>Depo 유지</strong></td>
+<td>청구항이 박막 형성이면 Depo 유지</td>
+</tr>
+</tbody>
+</table>
+<p><strong>처리 원칙</strong>: 청구항의 동사(<code>etching</code>/<code>cleaning</code>/<code>depositing</code>)로 카테고리 결정.</p>
+<h4>패턴 B: H10P-072 (Parts: 웨이퍼 핸들링) ↔ 청구항이 결함 검사/Clean/Etch</h4>
+<table>
+<thead>
+<tr>
+<th>사례</th>
+<th>청구항 본질</th>
+<th>결정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18/912493 (AMAT Israel)</td>
+<td>SEM 결함 검출</td>
+<td><strong>MI</strong></td>
+</tr>
+<tr>
+<td>19/358570 (TEL)</td>
+<td>초임계 건조 챔버 부품</td>
+<td><strong>Clean</strong></td>
+</tr>
+<tr>
+<td>18/914654 (AMAT)</td>
+<td>CCP 가스 분배 플레이트</td>
+<td><strong>Etch</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>처리 원칙</strong>: H10P-072는 일반적 Parts 코드이므로 청구항이 특정 공정/계측을 명시하면 그쪽 우선.</p>
+<h4>패턴 C: H10W-070 / H10W-020 (Pkg: Interconnect) ↔ 청구항이 박막 갭필</h4>
+<table>
+<thead>
+<tr>
+<th>사례</th>
+<th>청구항 본질</th>
+<th>결정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18/916446 (AMAT) — CPC H10W-070</td>
+<td>Mo 갭필</td>
+<td><strong>Depo</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>처리 원칙</strong>: 박막 형성 자체가 본질이면 Depo, 본딩·인터커넥트 구조 자체이면 Pkg.</p>
+<h4>패턴 D: H10P-090 (Parts: 웨이퍼 보강) ↔ 청구항이 백그라인딩/Pkg</h4>
+<table>
+<thead>
+<tr>
+<th>사례</th>
+<th>청구항 본질</th>
+<th>결정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>19/320072 (DISCO) — CPC H10P-090</td>
+<td>백그라인딩 (원뿔면 유지 테이블)</td>
+<td><strong>Pkg</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>처리 원칙</strong>: 백그라인딩은 <code>Pkg</code> &gt; <code>Backgrinding</code>.</p>
+<h4>패턴 E: H10D-064 / H10D-062 (Device: 전극·구조) ↔ 청구항이 method</h4>
+<table>
+<thead>
+<tr>
+<th>사례</th>
+<th>청구항 본질</th>
+<th>결정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18/916972 (TEL) — CPC H10D-064</td>
+<td>컨택 메탈 형성 method</td>
+<td><strong>Process(주) + Depo</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>처리 원칙</strong>: CPC가 Device 코드이지만 청구항이 method이면 분류1_주는 Process, 분류2_대는 청구항 동사(depositing/etching/forming)로 결정.</p>
+<h3>4-5-3. CPC 매핑표 외 코드 처리</h3>
+<p>매핑표에 없는 CPC가 메인 분류일 때:
+- <strong>청구항·요약 기반으로 카테고리 결정</strong>
+- <strong>확신도는 청구항·요약 일치도로 판정</strong></p>
+<p>빈출 매핑표 외 코드 예시:
+- <code>G06T-7</code> (영상 처리) → MI 또는 SW
+- <code>G05B-19</code> (제어 시스템 일반) → SW 또는 Parts
+- <code>G06V-40</code> (인식 알고리즘) → SW 또는 MI</p>
+<hr />
+<h2>4-6. 🆕 계측 vs 공정 도메인 분리 룰 (Terminal Action 룰) — v4.2 신설</h2>
+<blockquote>
+<p><strong>배경</strong>: 측정·검사 발명이 다른 공정 도메인(Pkg, Etch, Litho 등)을 대상으로 할 때, 분류2_대를 "측정 대상 도메인"과 "측정 행위(MI)" 중 어느 쪽으로 할지 모호한 경계 케이스가 빈발한다. v4.2에서 일관된 판별 룰을 명문화한다.</p>
+</blockquote>
+<h3>4-6-1. 핵심 룰: "Terminal Action으로 분류2_대 결정"</h3>
+<blockquote>
+<p><strong>분류2_대는 청구항이 끝나는 행위(terminal action) — 즉, 독립항의 마지막에 오는 동사 — 로 결정한다.</strong></p>
+</blockquote>
+<h4>행위별 분류2_대 매핑</h4>
+<table>
+<thead>
+<tr>
+<th>청구항 마지막 행위 (terminal action)</th>
+<th>분류2_대</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>measuring</code>, <code>identifying</code>, <code>determining</code>, <code>detecting</code>, <code>inspecting</code>, <code>characterizing</code>, <code>monitoring</code>, <code>classifying defects</code></td>
+<td><strong>MI</strong></td>
+</tr>
+<tr>
+<td><code>bonding</code>, <code>attaching</code>, <code>assembling</code> (본딩 행위)</td>
+<td><strong>Pkg</strong></td>
+</tr>
+<tr>
+<td><code>depositing</code>, <code>forming a layer/film</code>, <code>growing</code> (박막 형성)</td>
+<td><strong>Depo</strong></td>
+</tr>
+<tr>
+<td><code>etching</code>, <code>removing material by etch</code></td>
+<td><strong>Etch</strong></td>
+</tr>
+<tr>
+<td><code>cleaning</code>, <code>rinsing</code>, <code>drying</code></td>
+<td><strong>Clean</strong></td>
+</tr>
+<tr>
+<td><code>polishing</code>, <code>planarizing</code></td>
+<td><strong>CMP</strong></td>
+</tr>
+<tr>
+<td><code>exposing</code>, <code>patterning</code> (노광·패터닝)</td>
+<td><strong>Litho</strong></td>
+</tr>
+<tr>
+<td><code>implanting</code>, <code>annealing</code></td>
+<td><strong>IMP</strong></td>
+</tr>
+<tr>
+<td><code>transferring</code>, <code>purging</code>, <code>controlling temperature/pressure</code> (반송·환경 제어)</td>
+<td><strong>Parts</strong> (Transport/Stage·Thermal)</td>
+</tr>
+</tbody>
+</table>
+<h4>측정 대상 공정과 분류2_대의 분리</h4>
+<p>측정 대상이 되는 공정 도메인은 <strong>분류2_중·소에서 표현</strong>한다. 분류2_대는 측정 행위로 고정.</p>
+<table>
+<thead>
+<tr>
+<th>측정 행위 + 측정 대상</th>
+<th>분류2_대</th>
+<th>분류2_중</th>
+<th>분류2_소</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>본딩된 다층 스택의 정렬 검사 (X선 Moiré)</td>
+<td><strong>MI</strong></td>
+<td><code>Overlay</code></td>
+<td>다층 본딩 X선 Moiré 정렬 검사</td>
+</tr>
+<tr>
+<td>식각 후 트렌치 프로파일 측정</td>
+<td><strong>MI</strong></td>
+<td><code>CD/Film/Position</code></td>
+<td>OCD / Scatterometry</td>
+</tr>
+<tr>
+<td>본딩 정렬 마크 측정 (광학 간섭계)</td>
+<td><strong>MI</strong></td>
+<td><code>CD/Film/Position</code></td>
+<td>Interferometer-based Alignment</td>
+</tr>
+<tr>
+<td>EUV 마스크 결함 검사</td>
+<td><strong>MI</strong></td>
+<td><code>Defect Inspection</code></td>
+<td>EUV Reticle Inspection</td>
+</tr>
+<tr>
+<td>오버레이 비대칭 → 식각 기울기 산출</td>
+<td><strong>MI</strong></td>
+<td><code>Overlay</code></td>
+<td>비대칭 배치 오차 → 식각 기울기 보정</td>
+</tr>
+</tbody>
+</table>
+<h3>4-6-2. 판별 플로우차트</h3>
+<pre><code>청구항의 마지막 단계 동사를 식별:
+
+    ├─ measuring/identifying/determining/detecting/inspecting로 끝남?
+    │   YES → 분류2_대 = MI
+    │         (측정 대상 공정은 분류2_중·소에서 표현)
+    │
+    ├─ bonding/depositing/etching/cleaning/exposing 등 물리 공정으로 끝남?
+    │   YES → 분류2_대 = 해당 공정 도메인
+    │         (계측은 수단·중간 단계로 청구항 안에 포함되어 있어도 분류2_대 변경 안 함)
+    │
+    └─ 측정 + 즉시 보정/조정 같은 in-situ feedback 형태?
+        → §4-6-3 예외 룰 참조
+</code></pre>
+<h3>4-6-3. 예외 케이스 처리</h3>
+<h4>예외 ① — 측정 + 즉시 공정 보정 (in-situ feedback control)</h4>
+<p>청구항이 "measuring → adjusting/controlling → continuing process"로 끝나면, 청구항의 <strong>최종 목적</strong>으로 분류한다. 통상은 공정 제어가 목적이므로 해당 공정 도메인으로 매핑.</p>
+<table>
+<thead>
+<tr>
+<th>사례</th>
+<th>청구항 구조</th>
+<th>분류2_대</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#29 (Lam) — 자기장 센서로 RF 전류 측정 → 식각 균일성 조정</td>
+<td>sensing → analyzing → adjusting → etch uniformity 제어</td>
+<td><strong>Etch</strong> (식각 제어가 최종 목적)</td>
+</tr>
+<tr>
+<td>#52 (TEL) — 기판 뒤틀림 측정 → 노광 맵 설정 → 노광 수행</td>
+<td>measuring warpage → setting map → <strong>performing exposure</strong></td>
+<td><strong>Litho</strong> (노광 수행이 최종 행위)</td>
+</tr>
+<tr>
+<td>#14 (ASML) — 간섭계로 절대 위치 측정 (보정 없이 측정만)</td>
+<td>splitting → measuring → <strong>determining position</strong></td>
+<td><strong>MI</strong> (측정으로 끝남)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>판별 신호</strong>: 청구항 마지막 행위가 측정/식별로 끝나면 MI, 측정 결과를 사용한 후속 공정 행위(노광·식각·증착 등)로 끝나면 그 공정 도메인.</p>
+<h4>예외 ② — 검사 장비 자체 (Equipment) vs 검사 방법 (Process/SW)</h4>
+<p>청구항 주어가 <code>inspection system / metrology apparatus</code>로 시작하는 검사 장비는 분류1=Equipment이지만 분류2_대는 여전히 MI. (분류1과 분류2는 별개 체계, §0-2-1 참조)</p>
+<table>
+<thead>
+<tr>
+<th>사례</th>
+<th>분류1_주</th>
+<th>분류2_대</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#15 (KLA) — 광학 검사 시스템 (apparatus)</td>
+<td>Equipment</td>
+<td><strong>MI</strong></td>
+</tr>
+<tr>
+<td>#14 (ASML) — 간섭계 측정 방법 (method, 데이터 처리만)</td>
+<td>SW</td>
+<td><strong>MI</strong></td>
+</tr>
+<tr>
+<td>#16 (AMAT Israel) — SEM 결함 검출 시스템 (processing circuitries)</td>
+<td>SW</td>
+<td><strong>MI</strong></td>
+</tr>
+</tbody>
+</table>
+<h4>예외 ③ — Pre-bond 검사 vs Post-bond 검사</h4>
+<p>본딩 공정과 결합된 검사 발명도 terminal action 기준으로 분류:
+- 본딩 후 검증·후속 처리만 청구 → <strong>MI</strong>
+- 본딩 자체를 청구하면서 검사가 수단 → <strong>Pkg</strong></p>
+<table>
+<thead>
+<tr>
+<th>사례</th>
+<th>청구항 구조</th>
+<th>분류2_대</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#58 (TEL) — X선 Moiré 다층 정렬 마크 + 검사 방법</td>
+<td>structure with align marks + method that ends with <code>identifying misaligned layer</code></td>
+<td><strong>MI</strong></td>
+</tr>
+<tr>
+<td>#60 (TEL) — 레이저 간섭계 본딩 장치 (간섭계는 수단)</td>
+<td>apparatus that ends with <code>bond the substrates</code></td>
+<td><strong>Pkg</strong></td>
+</tr>
+</tbody>
+</table>
+<h3>4-6-4. §4-4 (Pkg 경계케이스)와의 우선순위</h3>
+<p>§4-4의 "본딩된 웨이퍼 모따기 제거" 룰은 <code>H10P-052/</code>·<code>H01L-21/321</code> CPC 트리거 기반으로 청구항이 물리 가공(grinding)을 끝까지 수행하는 케이스를 다룬다. §4-6과 충돌하지 않는다:</p>
+<ul>
+<li>§4-4 적용 케이스 (#101 Disco): grinding이 terminal action → Pkg ✓</li>
+<li>§4-6 적용 케이스 (#58 TEL): identifying misaligned layer가 terminal action → MI ✓</li>
+</ul>
+<p><strong>우선순위 룰</strong>: §4-4 트리거 CPC(H10P-052/H01L-21/321)이면서 청구항이 grinding/edge trimming/chamfer removal로 끝나면 §4-4 적용 (Pkg). 그 외 측정·검사 행위로 끝나는 모든 케이스는 §4-6 적용 (MI).</p>
+<h3>4-6-5. v4.1까지 분류된 케이스의 일관성 검증</h3>
+<p>v4.1까지 batch 1~12 분석에서 측정·검사 관련 특허들의 분류2_대 일관성을 §4-6 룰로 재검증:</p>
+<table>
+<thead>
+<tr>
+<th>순서</th>
+<th>출원번호</th>
+<th>청구항 terminal action</th>
+<th>v4.1 분류</th>
+<th>§4-6 룰</th>
+<th>일치 여부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#14</td>
+<td>19/116537</td>
+<td>determining absolute position</td>
+<td>MI</td>
+<td>MI</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>#15</td>
+<td>19/275162</td>
+<td>inspection system (apparatus)</td>
+<td>MI</td>
+<td>MI</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>#16</td>
+<td>18/915286</td>
+<td>determining edge position</td>
+<td>MI</td>
+<td>MI</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>#17</td>
+<td>18/916358</td>
+<td>characterization (SEM-EDX)</td>
+<td>MI</td>
+<td>MI</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>#23</td>
+<td>19/112557</td>
+<td>determining tilt parameter</td>
+<td>MI</td>
+<td>MI</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>#25</td>
+<td>18/912493</td>
+<td>shape fitting (defect detection)</td>
+<td>MI</td>
+<td>MI</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>#29</td>
+<td>19/411045</td>
+<td>adjusting RF for etch uniformity</td>
+<td>Etch</td>
+<td>Etch (예외 ①)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>#52</td>
+<td>19/358506</td>
+<td>performing exposure</td>
+<td>Litho</td>
+<td>Litho (예외 ①)</td>
+<td>✓</td>
+</tr>
+<tr>
+<td><strong>#58</strong></td>
+<td><strong>19/012677</strong></td>
+<td><strong>identifying misaligned layer</strong></td>
+<td><strong>Pkg ✗</strong></td>
+<td><strong>MI</strong></td>
+<td><strong>✗ 재분류 필요</strong></td>
+</tr>
+<tr>
+<td>#60</td>
+<td>19/419569</td>
+<td>bond the substrates</td>
+<td>Pkg</td>
+<td>Pkg</td>
+<td>✓</td>
+</tr>
+</tbody>
+</table>
+<p><strong>재분류 필요 항목</strong>: #58만 v4.2 룰 미준수. 분류1_주=<code>Device</code>, 분류1_부=<code>Process</code>(Claim 13 method 반영), 분류2_대=<code>MI</code>로 수정.</p>
+<hr />
+<h2>4-7. 🆕 발명 사상(Intent) 우선 도메인 룰 — v7 신설 / v8 보강</h2>
+<blockquote>
+<p><strong>배경</strong>: v7 작성 전 TEL·Disco 등 5건 실특허 테스트에서 반복적으로 드러난 정책 결정 지점 3가지를 정식 룰로 명문화한다. 핵심 원칙은 <strong>"분류는 실수요자(분야별 담당자)가 자기 도메인으로 필터링해 리뷰한다"</strong>는 사용 맥락을 따른다는 것이다. Etch 담당자는 <code>분류1=설비, 분류2_대=Etch</code>로 시작해 자기 특허를 보므로, 발명의 사상이 식각이면 부품 구조 청구여도 Etch로 가야 그 담당자가 본다.</p>
+</blockquote>
+<h3>4-7-1. 룰 ① — 분류2_대는 "부품/장치 형태"가 아니라 "발명 사상의 공정 도메인"을 따른다</h3>
+<p>플라즈마 챔버 부품(샤워헤드/상부전극/ESC/에지링 등) 구조를 청구해도, <strong>명세서·요약의 사상(배경·과제·효과·실험)이 특정 공정을 향하면 그 공정 도메인</strong>으로 분류한다.</p>
+<pre><code>판정 순서:
+1. 명세서 BACKGROUND/SUMMARY/실험이 단일 공정(식각/증착 등)의 성능·균일도를 주 타겟으로 명시하는가?
+   - YES → 그 공정 도메인 (예: 배경이 전부 etching이면 분류2_대=Etch, 분류2_중=Plasma Etch,
+           부품 성격은 분류2_소에 &quot;Hardware Optimization&quot;으로)
+   - NO (특정 공정에 한정하지 않고 &quot;various plasma processes&quot;식 범용 부품) → Parts (기능 부위별 중분류, §2-1-3)
+2. 플라즈마 설비 부품은 실무상 Etch 아니면 Depo가 대부분 → 배경이 가리키는 쪽으로
+</code></pre>
+<p><strong>분류근거 예</strong>: <code>부품 구조이나 배경이 전부 식각 균일도 → 식각</code>. 확신도는 사상이 명확하면 H, 공정이 모호하면 M.</p>
+<blockquote>
+<p><strong>예시 (US20260128260 류)</strong>: 상부전극 절연판 환형 돌출부+가스홀 구조이나 BACKGROUND가 전부 식각 균일도(마스크 잔막·etching hole 편차) → 분류2_대=<code>Etch</code>, 분류2_중=<code>Plasma Etch</code>, 분류2_소=<code>Showerhead/Upper Electrode | Plasma Uniformity</code>. (v6까지는 Infra로 갈 수 있었으나 v7에서 Etch로 확정; v9에서도 배경이 전부 식각이므로 Etch 유지, §2-1-3 STEP 1)</p>
+</blockquote>
+<h4>4-7-1-a. 🆕 (v8) 사상 우선(§4-7-1)과 구조 우선(§1-4 Device)이 충돌할 때</h4>
+<p>제조방법 청구항에 deposit/etch 등 공정 단계가 줄줄이 나와도, <strong>그 공정들이 "공지기술(as known in the art)"로 기재되고 신규성이 소자 구조에 있으면</strong> 그 공정 도메인(Depo/Etch)으로 끌려가지 않는다. 분류1=Device, 분류2_대=Device(§1-4)를 유지한다. (🆕 v9.2: 소자 타입이 청구 대상 그 자체일 때. 소자 타입이 없는 구조면 §1-4 규칙 3의 공정 도메인 표준값.)</p>
+<pre><code>판정 순서 (설비사 특허에 소자 구조 + 제조방법이 함께 있을 때):
+1. 청구항/명세서의 신규성이 &quot;소자 구조 자체&quot;에 있는가, &quot;공정 기법&quot;에 있는가?
+   - 구조에 있고, 공정 단계는 &quot;any CVD/PVD/etch as known&quot;식 공지기술 → 분류2_대=Device (Depo/Etch로 가지 않음)
+   - 공정 기법(증착 조건·식각 화학·시퀀스)에 신규성 → 그 공정 도메인 (Depo/Etch)
+2. CPC 메인이 소자 클래스(H10B DRAM, H10D 등)면 구조 우선의 보조 근거
+</code></pre>
+<blockquote>
+<p><strong>우선순위 정리</strong>: 신규성 소재지(where the novelty lives)가 분류2_대를 결정한다. ①구조가 신규 → Device, ②공정 기법이 신규 → 그 공정, ③부품이되 사상이 특정 공정 → 그 공정(§4-7-1). 공지 공정 단계의 존재는 도메인을 바꾸지 않는다.</p>
+<p><strong>예시 (US20260129840 류)</strong>: Applied Materials의 staggered bit line 4F2 DRAM. 제조방법(Claim 11)에 deposit bit lines/etch/deposit isolation이 나오나 명세서가 "any CVD/PVD/ALD, any ICP/RIE etch as known"로 공정을 공지화하고 신규성은 비트라인 상하 엇갈림 구조 → 분류2_대=<code>Device</code>, 분류2_중=<code>DRAM</code>. (isolation dielectric 매립 표현이 있어도 Gapfill로 가지 않음 — 매립이 사상이 아니라 구조 구현의 부수 단계)</p>
+</blockquote>
+<h3>4-7-2. 룰 ② — 분류1 주/부: "살아있는 독립항 주어" vs "발명 사상"</h3>
+<p>제목·명세서가 method 중심이어도 <strong>현재 살아있는(non-canceled) 독립항의 주어</strong>로 분류1_주를 정하고, 발명 사상이 다른 카테고리면 분류1_부에 반영한다.</p>
+<table>
+<thead>
+<tr>
+<th>상황</th>
+<th>분류1_주</th>
+<th>분류1_부</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>살아있는 독립항이 전부 apparatus (method항 canceled), 신규성은 제어 시퀀스</td>
+<td><code>Equipment</code></td>
+<td><code>Process</code></td>
+</tr>
+<tr>
+<td>살아있는 독립항이 method/data-processing/medium</td>
+<td><code>SW</code> 또는 <code>Process</code> (§1 판별)</td>
+<td>적용 장비/공정</td>
+</tr>
+<tr>
+<td>구조물(시트·막) 물성 청구 + 제조/가공 method 독립항 병존</td>
+<td><code>Material</code></td>
+<td><code>Process</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>원칙</strong>: §1의 "독립항 주어 우선"을 유지하되, 발명 사상(신규성이 어디에 있는가)을 분류1_부로 포착한다. 주/부를 뒤집는 "사상 우선" 변형(예: method 중심 출원을 Process 주로)은 프로젝트 운영 방침으로 별도 결정하며, 기본값은 <strong>주어 우선·사상은 부</strong>다.</p>
+<blockquote>
+<p><strong>예시 (US20260128261 류)</strong>: 제목은 "plasma processing method and apparatus"이나 살아있는 독립항(1/34/36)이 전부 apparatus, method항은 canceled → 분류1_주=<code>Equipment</code>, 신규성이 듀티비 제어 시퀀스이므로 분류1_부=<code>Process</code>.</p>
+</blockquote>
+<h4>4-7-2-a. 🆕 (v8) 다중 독립항일 때 분류1_부 결정 규칙</h4>
+<p>독립항이 2종 이상(예: Device+Process+Equipment)일 때, 분류1_주/부를 다음 순서로 정한다.</p>
+<pre><code>STEP 1. 분류1_주 = §1 카테고리 우선순위(Material &gt; Device &gt; SW &gt; Process &gt; Equipment) 중
+        &quot;살아있는 독립항이 존재하고 + 발명 무게중심(신규성)이 실린&quot; 가장 높은 카테고리.
+        (단순히 우선순위만이 아니라, 그 카테고리 독립항에 신규성이 있어야 함)
+
+STEP 2. 분류1_부 = 나머지 살아있는 독립항 카테고리 중 &quot;발명 기여가 가장 큰&quot; 1개.
+        - 부는 원칙적으로 1개만 기재 (통계 단순성).
+        - 독립항이 3종이고 셋 다 실질 기여가 비등하면, 주 다음으로 큰 1개만 부에 기재하고
+          나머지는 분류2_소 또는 키워드에 흔적을 남긴다.
+
+STEP 3. 부 선택이 모호하면 다음 우선:
+        - 제조방법(Process)과 장치(Equipment)가 함께 있으면 → 신규성이 시퀀스/조건에 있으면 Process,
+          하드웨어 구조에 있으면 Equipment를 부로.
+        - 구조물(Material/Device) + method가 함께 있으면 → method(Process)를 부로.
+        - system controller/cluster tool 수준의 형식적 장치 독립항은 기여가 약하므로 부에서 제외 가능.
+</code></pre>
+<p><strong>부에 2개를 병기하지 않는다</strong> (예: <code>Process | Equipment</code>). 통계축은 분류1_주·분류2 3개이고 분류1_부는 보조 신호이므로, 부는 최대 1개로 유지해 집계를 단순하게 둔다. 3종 독립항의 잔여 정보는 분류2_소·키워드로 보존한다.</p>
+<blockquote>
+<p><strong>예시 (US20260129840 류)</strong>: Device(Claim 1 구조)+Process(Claim 11 방법)+Equipment(Claim 19 system) 3종 독립항. 신규성이 DRAM 구조에 있어 주=<code>Device</code>, 제조방법이 그다음 기여라 부=<code>Process</code>, system controller(Claim 19)는 형식적이라 부에서 제외. (부에 <code>Process | Equipment</code> 병기 안 함)</p>
+<p><strong>예시 (US20260130141 류, ASD)</strong>: method(Claim 1/18)+reactor system(Claim 20). 선택 증착 공정이 사상이라 주=<code>Process</code>, reactor system이 그것을 수행하는 장치라 부=<code>Equipment</code>. (reactant 화학조성이 두드러지지만 Material 독립항이 없어 부는 Equipment)</p>
+</blockquote>
+<h3>4-7-3. 룰 ③ — 분류1=SW일 때 분류2_대는 "SW가 해결하는 기술 대상"을 따른다 (적용처 아님)</h3>
+<p>분류1_주=SW인 제어/알고리즘 특허의 분류2_대는, 그 SW가 <strong>탑재되는 적용처 공정이 아니라 발명이 실제로 해결하는 기술 대상</strong>으로 정한다.</p>
+<pre><code>판정:
+- SW가 &quot;반송 기구 위치 정밀도&quot;를 해결 → 분류2_대=Parts, 분류2_중=Transport/Stage
+  (적용처가 도포/현상 장치여도 Litho로 가지 않음 — 반송 제어는 어느 공정에 붙든 반송 기술)
+- SW가 &quot;식각 종말점/균일도&quot;를 해결 → Etch
+- SW가 &quot;오버레이/계측&quot;을 해결 → MI
+- SW가 특정 공정에 종속되지 않는 범용 제어 → 해결 대상 도메인(반송이면 Parts/Transport/Stage)
+</code></pre>
+<p><strong>판별 키</strong>: 청구항이 특정 공정에 종속되는가? 명세서가 "FPD·다른 공정에도 적용"이라 명시하면 범용 → 해결 대상(반송이면 Parts/Transport/Stage) 기준.</p>
+<blockquote>
+<p><strong>예시 (US20260128693 류)</strong>: data processing method/controller/medium 독립항 → 분류1_주=<code>SW</code>, 부=<code>Equipment</code>. 모터 토크 기반 반송 위치 보정이 사상이고 적용처(coating/developer)에 무관한 범용 반송 제어 → 분류2_대=<code>Parts</code>, 분류2_중=<code>Transport/Stage</code>. (적용처 Litho로 가지 않음)</p>
+</blockquote>
+<h3>4-7-4. 세 룰의 공통 정신</h3>
+<p>세 룰 모두 <strong>"이 특허를 리뷰할 담당자가 누구인가"</strong>로 수렴한다. Etch 담당자가 볼 특허는 Etch로, 반송 담당자가 볼 특허는 Parts(Transport/Stage)로 보낸다. 부품 형태·청구항 형식·적용처가 아니라 <strong>발명이 실제로 기여하는 기술 영역</strong>이 분류축이다. 단 분류1 주/부(룰 ②)만은 데이터 정합성을 위해 "독립항 주어 우선"을 기본값으로 유지한다.</p>
+<h3>4-7-5. 🆕 (v8→v9) Parts / Facility 경계 규칙 — "소거법 분류"의 통제</h3>
+<blockquote>
+<p><strong>문제 및 v9 재편</strong>: v8까지 §4-7-1이 "특정 공정이 아니면 Infra"로 끝나 부품·시스템이 소거법으로 Infra에 과도하게 쏠렸다(1,609건에서 Infra 408건=25.4%). v9은 Infra를 <strong><code>Parts</code>(설비 내 HW 모듈)</strong>와 <strong><code>Facility</code>(팹 유틸리티)</strong>로 해체하고, 부품 판정을 §2-1-3 경계룰로 명문화했다. 이 절은 그 판정을 §4-7 맥락에서 요약한다.</p>
+</blockquote>
+<h4>STEP A. 공정 전용 부품인가? (Parts로 보내기 전 점검)</h4>
+<p>부품/시스템이 <strong>특정 공정·기능 장비에 전용(dedicated)</strong>이고 그 도메인이 명확하면, Parts가 아니라 <strong>그 공정/장비 도메인</strong>으로 보낸다(§2-1-3 STEP 1).</p>
+<pre><code>판정:
+1. 이 부품이 여러 공정에 두루 쓰이는 범용 요소인가? (척·서셉터·챔버바디·전원·반송·가스분배)
+   - YES → Parts (아래 STEP B로 기능 부위 중분류 결정)
+2. 특정 단일 공정/장비에만 쓰이고 명세서 배경이 압도적으로 그 공정을 향하는가?
+   - YES → 그 공정/장비 도메인으로 (Parts 아님)
+     예: 전자광학 컬럼 냉각 → 그 컬럼이 SEM 검사 장비 본체 → MI
+     예: 배경이 전부 식각 균일도인 상부전극 → Etch
+</code></pre>
+<blockquote>
+<p><strong>예시 (US20260128254 류, ASML)</strong>: 전자광학 모듈 열관리 하드웨어. 사상만 보면 Thermal이나, 그 모듈이 <strong>멀티빔 SEM 검사 장비 본체</strong>라 → 분류2_대=<code>MI</code>, 분류2_중=<code>Defect Inspection</code>, 냉각은 분류2_소. (범용 Parts가 아니라 검사 장비 전용)</p>
+<p><strong>반례 (US20260128693 류)</strong>: 모터 토크 반송 보정은 "FPD·세정·검사에도 적용"이라 <strong>범용 반송</strong> → 분류2_대=<code>Parts</code>, 분류2_중=<code>Transport/Stage</code>. (특정 장비 전용 아님)</p>
+</blockquote>
+<h4>STEP B. Parts 확정 시 중분류 판정 (기능 부위별 8종)</h4>
+<p>Parts로 확정되면 발명의 <strong>물리적 핵심 부위</strong>로 중분류를 가른다(소거법 금지). 상세는 §2-1(Parts 표)·§2-1-3.</p>
+<table>
+<thead>
+<tr>
+<th>발명의 핵심 부위</th>
+<th>분류2_중</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>웨이퍼 지지·척 (ESC/서셉터/척/리프트핀)</td>
+<td><code>Wafer Support</code></td>
+</tr>
+<tr>
+<td>설비 내 가스 분배 (샤워헤드/인젝터/노즐)</td>
+<td><code>Gas Delivery</code></td>
+</tr>
+<tr>
+<td>챔버 소모품 (에지링/라이너/실드)</td>
+<td><code>Chamber Consumable</code></td>
+</tr>
+<tr>
+<td>챔버 바디·밀폐 (바디/시일/윈도우/밸브)</td>
+<td><code>Chamber Body/Seal</code></td>
+</tr>
+<tr>
+<td>부품 표면 처리 (내플라즈마 코팅)</td>
+<td><code>Component Coating</code></td>
+</tr>
+<tr>
+<td>설비 내 전원·RF (RF전원/매칭/펄스/바이어스)</td>
+<td><code>Power/RF</code></td>
+</tr>
+<tr>
+<td>열 제어 (히터/냉각/열관리)</td>
+<td><code>Thermal</code></td>
+</tr>
+<tr>
+<td>설비 내 반송·스테이지 (로봇/EFEM/로드락/스테이지)</td>
+<td><code>Transport/Stage</code></td>
+</tr>
+</tbody>
+</table>
+<pre><code>경계 정리:
+- 샤워헤드/인젝터 = Gas Delivery(Parts). 단 배경이 압도적으로 식각/증착이면 §2-1-3 STEP 1로 그 공정.
+- RF 전원/매칭 회로 = Power/RF(Parts). RF가 만든 플라즈마로 식각/증착하면 Etch/Depo(전원 자체가 사상일 때만 Power/RF).
+- 배기가스 저감·스크러버·가스 재생 = Parts 아님, Facility (팹 유틸리티).
+- 공정 지향 태그(Etch-oriented 등)는 분류2_소·키워드에 병기해 검색 보강(§2-1-3).
+</code></pre>
+<blockquote>
+<p><strong>예시 (US20260128258 류, Lam)</strong>: 이중주파수 매치리스 플라즈마 소스+매칭 회로. RF 전원/매칭 하드웨어, etch/depo/clean 범용 → 분류2_대=<code>Parts</code>, 분류2_중=<code>Power/RF</code>. (etch는 응용 중 하나 → 키워드에 etch 병기)</p>
+<p><strong>예시 (US20260125797 류, ASM)</strong>: 챔버 용적 조절 fixture. 코팅 공정 기법이 아니라 챔버 하드웨어 → 분류2_대=<code>Parts</code>, 분류2_중=<code>Chamber Body/Seal</code>. (CPC가 C23C16 coating이라 혼선 → 확신도 M)</p>
+<p><strong>예시 (배기가스 저감, Foreline Abatement)</strong>: 개별 설비 밖 팹 유틸 → 분류2_대=<code>Facility</code>, 분류2_중=<code>Exhaust/Abatement</code>.</p>
+</blockquote>
+<h3>4-7-6. 🆕 (v8) §4-7 적용 시 확신도 판정 기준</h3>
+<blockquote>
+<p><strong>문제 (v7에서 관찰)</strong>: 사상 우선 룰을 적용한 케이스의 확신도가 감으로 들쭉날쭉했다(같은 "사상으로 도메인 변경" 상황인데 H·MID가 섞임). v8은 확신도에 명시 기준을 둔다.</p>
+</blockquote>
+<h4>3-근거 정합 기반 확신도 (모든 분류 공통)</h4>
+<p>세 근거 = ①청구항(살아있는 독립항 주어·신규성), ②요약/명세서 사상(배경·과제·효과), ③CPC 메인.</p>
+<table>
+<thead>
+<tr>
+<th>상황</th>
+<th>확신도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>세 근거가 모두 같은 도메인을 가리킴</td>
+<td><strong>H</strong></td>
+</tr>
+<tr>
+<td>청구항·사상은 일치하나 CPC가 다른 도메인을 가리킴(혼선)</td>
+<td><strong>M</strong></td>
+</tr>
+<tr>
+<td>세 근거가 제각각이거나, 사상-적용처가 충돌해 판단이 갈림</td>
+<td><strong>M</strong> (또는 L)</td>
+</tr>
+<tr>
+<td>근거가 빈약하거나 청구항이 모호</td>
+<td><strong>L</strong></td>
+</tr>
+</tbody>
+</table>
+<h4>§4-7(사상 우선) 적용 시 추가 규칙</h4>
+<pre><code>- §4-7-1로 부품을 공정 도메인으로 보냈는데, CPC도 그 공정을 가리키면 → H
+  (예: US128259 부품→Clean, CPC가 H01J2237/335 Cleaning 명시 → H)
+- §4-7-1로 보냈으나 CPC가 다른 분류(코팅/소자 등)를 가리켜 혼선 → M
+  (예: US125797 챔버fixture, CPC가 C23C16 coating → M)
+- §4-7-5 STEP A에서 &quot;사상(Parts) vs 적용처(특정장비)&quot;가 충돌해 적용처로 보낸 경우 → M
+  (예: US128254 냉각 사상 vs 검사 적용처 → M)
+- 사상이 단일 공정을 명확·일관되게 가리키고 CPC도 부합 → H
+  (예: US128258 RF전원 사상 + CPC 매칭회로 → H)
+</code></pre>
+<p><strong>분류근거에 확신도 사유</strong>: M · L일 때는 "왜 확신이 낮은지"(CPC 혼선/사상-적용처 충돌 등)를 <code>분류근거</code>에 짧게 담는다.</p>
+<h3>4-7-7. 🆕 (v8) §4-7 적용 시 키워드 횡단 보강 규칙</h3>
+<p>§4-7로 분류2_대를 "사상 도메인"으로 보냈을 때, <strong>표면적으로 연상되는 다른 도메인</strong>(적용처·키워드)도 <code>키워드</code>에 함께 넣어 양쪽 검색에서 잡히게 한다.</p>
+<pre><code>- 본딩 시스템을 Parts로 분류 → 키워드에 bonding, pkg 병기 (Pkg 담당자도 검색)
+- RF 소스를 Parts/Power/RF로 분류, etch 효과 언급 → 키워드에 etch 병기
+- 냉각 모듈을 MI로 분류 → 키워드에 parts, thermal 병기
+- 챔버 fixture를 Parts로 분류, coating 맥락 → 키워드에 depo 병기
+- bevel film 제거를 Clean으로 분류 → 키워드에 etch, bevel 병기 (Etch 담당자도 검색)
+</code></pre>
+<p>이는 "사상으로 분류2_대를 정하되, 횡단 도메인은 키워드로 보강"하는 v7~v8의 핵심 패턴이다. 분류축(통계)은 사상 기준 하나로 깔끔하게 두고, 검색 누락은 키워드로 방지한다.</p>
+<h2>5. Other / Noise 분류 규칙 (체계 외 특허 처리)</h2>
+<p>본 12대 공정단계 중 어디에도 명확히 속하지 않는 특허는 <strong>Other</strong> 또는 <strong>Noise</strong>로 분류합니다.</p>
+<blockquote>
+<p>🆕 <strong>v9 Other vs Noise 2분법</strong>:
+- <strong><code>Other</code></strong> = <strong>반도체 산업 연관은 있으나</strong> 본 12대 체계에 안 맞음 (양자/초전도 소자, 계측장비용 특수 광섬유 부품, MEMS, 반도체 공정 기술을 직접 전용한 OLED 등). "반도체 종사자에게 의미 있음."
+- <strong><code>Noise</code></strong> = <strong>반도체와 완전 무관</strong> (의약품·백신 입자 코팅, 하수/항공기 엔진 펌프, 창고 재고 계수 비전, 화장품·식품). 설비사가 부대 사업으로 낸 완전 타산업 특허. "반도체 종사자에게 무의미."
+- 판정 질문: <strong>"이 특허가 반도체 산업 종사자에게 조금이라도 의미가 있는가?"</strong> YES→Other, NO→Noise.
+- 경계(OLED·AR/VR 광학): 반도체 설비사의 인접 디스플레이 사업이나 반도체 공정 자체는 아니므로 <strong>원칙적으로 Noise</strong>. 단 반도체 증착/식각 공정 기술을 직접 전용한 경우는 Other 가능(분류2_소에 근거 기재).</p>
+</blockquote>
+<h3>5-1. Other / Noise 트리거 조건</h3>
+<p>다음 중 <strong>하나라도</strong> 해당되면 Other 또는 Noise 처리 (위 2분법으로 택일):</p>
+<ol>
+<li>독립항이 반도체 공정/설비/소자/소재와 무관 → 완전 타산업이면 <strong>Noise</strong>(의약·펌프·식품·이차전지 등), 반도체 인접이면 <strong>Other</strong>(양자소자·MEMS 등)</li>
+<li>본 가이드의 12대 대분류 어디에도 매칭되지 않는 새 공정</li>
+<li>청구항·요약·CPC 3개 근거가 모두 다른 방향 (해결 불가능한 모순)</li>
+<li><strong>반도체 설비사가 출원했으나 특허 범위가 부대 사업</strong> → 의료/화장품/식품/펌프 등은 <strong>Noise</strong>, OLED/태양전지/AR-VR 광학은 원칙 <strong>Noise</strong>(공정 전용 시 Other)</li>
+<li>CPC가 <code>H10K-050/</code>(OLED), <code>H10F-010/</code>(태양전지), <code>G02B-</code>/<code>G02C-</code>(AR/VR 광학) 등이며 청구항도 해당 영역 → 원칙 <strong>Noise</strong></li>
+<li><strong>이미지 센서·CIS 관련이라도 메타렌즈·나노필러 등 광학 부품 본질</strong>이 청구항인 경우 (일반 CIS 제조는 범위 내, 광학 부품 자체이면 <strong>Other</strong>)</li>
+<li>소비자 기기 광학 응용 (얼굴 인증 안티 스푸핑, NIR 편광 모듈 등) → 반도체 무관성 정도로 Other/Noise 택일</li>
+</ol>
+<h3>5-2. Other / Noise 출력 규칙</h3>
+<p>12개 키를 모두 채우되 다음을 따른다.</p>
+<table>
+<thead>
+<tr>
+<th>키</th>
+<th>값</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skey</code></td>
+<td>이번 skey 목록의 값 그대로</td>
+</tr>
+<tr>
+<td><code>분류1_주</code></td>
+<td><code>Other</code></td>
+</tr>
+<tr>
+<td><code>분류1_부</code></td>
+<td><code>""</code></td>
+</tr>
+<tr>
+<td><code>분류2_대</code></td>
+<td><code>Other</code>(반도체 인접) 또는 <code>Noise</code>(반도체와 무관) — §5-1 2분법</td>
+</tr>
+<tr>
+<td><code>분류2_중</code></td>
+<td><code>""</code> (<code>기타 (Other)</code> · <code>기타 (Noise)</code> 금지)</td>
+</tr>
+<tr>
+<td><code>분류2_소</code></td>
+<td>실제 응용 영역 (예 <code>Quantum Device</code>, <code>MEMS</code>, <code>Medical/Pharma</code>, <code>Battery Binder</code>, <code>Pump</code>, <code>OLED</code>)</td>
+</tr>
+<tr>
+<td><code>청구유형</code></td>
+<td>청구항 1 기준 그대로</td>
+</tr>
+<tr>
+<td><code>특징</code></td>
+<td>무엇에 관한 특허인지 한 문장(90자 이내)</td>
+</tr>
+<tr>
+<td><code>분류근거</code></td>
+<td>왜 체계 밖인지 (예 <code>의약 제제, 반도체와 무관</code> · <code>초전도 큐비트, 반도체 인접이나 공정 체계 밖</code>)</td>
+</tr>
+<tr>
+<td><code>키워드</code></td>
+<td>응용 영역 영문 키워드 5~8개(<code>other</code> · <code>noise</code> 같은 분류 이름은 넣지 않음)</td>
+</tr>
+<tr>
+<td><code>확신도</code></td>
+<td>H / M / L</td>
+</tr>
+<tr>
+<td><code>신규라벨후보</code></td>
+<td><code>""</code></td>
+</tr>
+</tbody>
+</table>
+<h3>5-3. Other / Noise 예시</h3>
+<p><strong>예시 A (의약 제제 → Noise)</strong>: 청구항 1 <code>a polypeptide formulation comprising…</code>
+- <code>분류2_대</code> <code>Noise</code> · <code>분류2_중</code> <code>""</code> · <code>분류2_소</code> <code>Medical/Pharma | Drug Formulation</code> · <code>청구유형</code> <code>조성물</code>
+- <code>분류근거</code> <code>고농도 폴리펩티드 의약 제제, 반도체와 무관</code>
+- <code>키워드</code> <code>polypeptide, drug formulation, protein stability, excipient, ALD coating</code></p>
+<p><strong>예시 B (이차전지 바인더 → Noise)</strong>: 청구항 1 <code>a binder composition for a secondary battery electrode…</code>
+- <code>분류1_주</code> <code>Other</code> · <code>분류2_대</code> <code>Noise</code>(분류2_대에 <code>Material</code>을 쓰지 않는다) · <code>청구유형</code> <code>조성물</code>
+- <code>분류근거</code> <code>이차전지 전극 바인더 조성물, 반도체와 무관</code></p>
+<p><strong>예시 C (AR/VR 디스플레이 렌즈 → Noise 원칙)</strong>
+- <code>분류2_대</code> <code>Noise</code> · <code>분류근거</code> <code>AR 기기 디스플레이 렌즈 광학, 반도체 공정 아님</code></p>
+<p><strong>예시 D (양자/초전도 소자 → Other)</strong>
+- <code>분류2_대</code> <code>Other</code> · <code>분류2_소</code> <code>Quantum Device | Superconducting Qubit</code>
+- <code>분류근거</code> <code>초전도 큐비트 소자, 반도체 인접이나 공정 체계 밖</code>
+- <code>키워드</code> <code>quantum device, superconducting qubit, coherence, Josephson junction, resonator</code></p>
+<hr />
+<h2>6. 분류 적용 예시 (JSON 배열 출력)</h2>
+<blockquote>
+<p>⚠️ 아래 skey는 모두 <strong>가상 더미</strong>(<code>YY/…</code>)다. 형식과 작성 수준을 보여 주기 위한 것이며, 분류 결과를 베끼지 말 것. 실제 출력의 skey는 이번 skey 목록의 값을 그대로 쓴다.</p>
+</blockquote>
+<h3>예시 1 — 영역 선택 ALD (Process/Material, Depo &gt; ALD)</h3>
+<pre><code class="language-json">[
+  {
+    &quot;skey&quot;: &quot;YY/100001&quot;,
+    &quot;분류1_주&quot;: &quot;Process&quot;,
+    &quot;분류1_부&quot;: &quot;Material&quot;,
+    &quot;분류2_대&quot;: &quot;Depo&quot;,
+    &quot;분류2_중&quot;: &quot;ALD&quot;,
+    &quot;분류2_소&quot;: &quot;Area-Selective ALD | Inhibitor-based ALD&quot;,
+    &quot;청구유형&quot;: &quot;방법&quot;,
+    &quot;특징&quot;: &quot;억제 물질로 리세스 상부를 막은 뒤 ALD를 돌려 수직 영역별로 선택 증착&quot;,
+    &quot;분류근거&quot;: &quot;청구항 1이 억제제 기반 원자층 선택 증착 방법&quot;,
+    &quot;키워드&quot;: &quot;area-selective deposition, inhibitor, SAM, recess, precursor&quot;,
+    &quot;확신도&quot;: &quot;H&quot;,
+    &quot;신규라벨후보&quot;: &quot;&quot;
+  }
+]
+</code></pre>
+<h3>예시 2 — X선 모아레 다층 접합 정렬 검사 (Device/Process, MI &gt; Overlay — terminal action + 횡단 키워드)</h3>
+<pre><code class="language-json">[
+  {
+    &quot;skey&quot;: &quot;YY/100002&quot;,
+    &quot;분류1_주&quot;: &quot;Device&quot;,
+    &quot;분류1_부&quot;: &quot;Process&quot;,
+    &quot;분류2_대&quot;: &quot;MI&quot;,
+    &quot;분류2_중&quot;: &quot;Overlay&quot;,
+    &quot;분류2_소&quot;: &quot;X-ray Moiré Alignment | Multi-layer Bonded Stack&quot;,
+    &quot;청구유형&quot;: &quot;구조&quot;,
+    &quot;특징&quot;: &quot;다층 접합 적층의 정렬 구간에 X선을 비춰 생긴 모아레로 어긋난 층을 비파괴로 찾음&quot;,
+    &quot;분류근거&quot;: &quot;청구 방법이 오정렬 층 식별로 끝나는 계측, 접합은 측정 대상&quot;,
+    &quot;키워드&quot;: &quot;X-ray, Moiré, hybrid bonding, alignment mark, multi-layer stack, Talbot-Lau&quot;,
+    &quot;확신도&quot;: &quot;M&quot;,
+    &quot;신규라벨후보&quot;: &quot;&quot;
+  }
+]
+</code></pre>
+<blockquote>
+<p><strong>해설</strong>: 청구항 1은 정렬 구간을 가진 구조(Device, 소자 타입 없음 → §1-4 규칙 3), 다른 독립항은 검사 방법(Process). 방법이 '오정렬 층 식별'로 끝나므로 분류2_대=<code>MI</code>(§4-6), 층간 정렬 어긋남이므로 분류2_중=<code>Overlay</code>. 접합(Pkg) 도메인은 키워드 <code>hybrid bonding</code>으로 남긴다. CPC가 본딩 쪽을 가리켜 확신도 <code>M</code>.</p>
+</blockquote>
+<h3>예시 3 — STI 유전체 갭필 (Process, Depo &gt; Gapfill)</h3>
+<pre><code class="language-json">[
+  {
+    &quot;skey&quot;: &quot;YY/100003&quot;,
+    &quot;분류1_주&quot;: &quot;Process&quot;,
+    &quot;분류1_부&quot;: &quot;&quot;,
+    &quot;분류2_대&quot;: &quot;Depo&quot;,
+    &quot;분류2_중&quot;: &quot;Gapfill&quot;,
+    &quot;분류2_소&quot;: &quot;FCVD | Cyclic(DAD) | STI&quot;,
+    &quot;청구유형&quot;: &quot;방법&quot;,
+    &quot;특징&quot;: &quot;유동성 막으로 고종횡비 STI를 바닥부터 채우고 증착·어닐 반복으로 수축 크랙을 억제&quot;,
+    &quot;분류근거&quot;: &quot;트렌치를 유전체로 메우는 매립이 사상, 기법보다 매립 우선&quot;,
+    &quot;키워드&quot;: &quot;flowable CVD, STI, high aspect ratio, trench fill, anneal, shrinkage&quot;,
+    &quot;확신도&quot;: &quot;H&quot;,
+    &quot;신규라벨후보&quot;: &quot;&quot;
+  }
+]
+</code></pre>
+<h3>예시 4 — 오버레이 계측 알고리즘 (SW/Process, MI &gt; Overlay — SW + MI 경계)</h3>
+<pre><code class="language-json">[
+  {
+    &quot;skey&quot;: &quot;YY/100004&quot;,
+    &quot;분류1_주&quot;: &quot;SW&quot;,
+    &quot;분류1_부&quot;: &quot;Process&quot;,
+    &quot;분류2_대&quot;: &quot;MI&quot;,
+    &quot;분류2_중&quot;: &quot;Overlay&quot;,
+    &quot;분류2_소&quot;: &quot;Diffraction-based Overlay | ML Asymmetry Correction&quot;,
+    &quot;청구유형&quot;: &quot;방법&quot;,
+    &quot;특징&quot;: &quot;다파장 회절 신호의 비대칭을 학습 모델로 보정해 오버레이 오차를 산출&quot;,
+    &quot;분류근거&quot;: &quot;모든 단계가 신호 처리·연산인 오버레이 계측 알고리즘&quot;,
+    &quot;키워드&quot;: &quot;diffraction-based overlay, machine learning, asymmetry, scatterometry, metrology&quot;,
+    &quot;확신도&quot;: &quot;H&quot;,
+    &quot;신규라벨후보&quot;: &quot;&quot;
+  }
+]
+</code></pre>
+<blockquote>
+<p><strong>해설</strong>: 청구유형은 <code>방법</code>이지만 모든 단계가 데이터 처리라 분류1_주=<code>SW</code>. 계측 성격은 분류2_대=<code>MI</code>로만 표현한다 — 분류1_부=<code>MI</code>는 위반.</p>
+</blockquote>
+<h3>예시 5 — 패키지 기판 구조, 소자 타입 없음 (Device, Pkg &gt; Chiplet/3D IC — §1-4 규칙 3)</h3>
+<pre><code class="language-json">[
+  {
+    &quot;skey&quot;: &quot;YY/100005&quot;,
+    &quot;분류1_주&quot;: &quot;Device&quot;,
+    &quot;분류1_부&quot;: &quot;&quot;,
+    &quot;분류2_대&quot;: &quot;Pkg&quot;,
+    &quot;분류2_중&quot;: &quot;Chiplet/3D IC&quot;,
+    &quot;분류2_소&quot;: &quot;Embedded Component Core Substrate | Glass Core&quot;,
+    &quot;청구유형&quot;: &quot;구조&quot;,
+    &quot;특징&quot;: &quot;코어 기판 안에 수동 부품을 묻고 위쪽 재배선층과 바로 이어 전원 경로를 줄인 패키지 기판&quot;,
+    &quot;분류근거&quot;: &quot;패키지 기판 구조 청구, 소자 타입 없음 — HBM은 응용 예시&quot;,
+    &quot;키워드&quot;: &quot;package substrate, embedded capacitor, glass core, RDL, HBM&quot;,
+    &quot;확신도&quot;: &quot;H&quot;,
+    &quot;신규라벨후보&quot;: &quot;&quot;
+  }
+]
+</code></pre>
+<h3>예시 6 — 3D NAND 메모리 구조 (Device/Process, Device &gt; Flash — §1-4 규칙 2)</h3>
+<pre><code class="language-json">[
+  {
+    &quot;skey&quot;: &quot;YY/100006&quot;,
+    &quot;분류1_주&quot;: &quot;Device&quot;,
+    &quot;분류1_부&quot;: &quot;Process&quot;,
+    &quot;분류2_대&quot;: &quot;Device&quot;,
+    &quot;분류2_중&quot;: &quot;Flash&quot;,
+    &quot;분류2_소&quot;: &quot;Epitaxy | 3D NAND Vertical Channel | Source Contact&quot;,
+    &quot;청구유형&quot;: &quot;구조&quot;,
+    &quot;특징&quot;: &quot;수직 채널 아래 소스 영역을 선택 에피로 키워 채널-소스 접촉 저항을 낮춘 3D NAND 구조&quot;,
+    &quot;분류근거&quot;: &quot;청구 대상이 3D NAND 메모리 셀 구조 자체&quot;,
+    &quot;키워드&quot;: &quot;3D NAND, vertical channel, selective epitaxy, source line, charge trap&quot;,
+    &quot;확신도&quot;: &quot;H&quot;,
+    &quot;신규라벨후보&quot;: &quot;&quot;
+  }
+]
+</code></pre>
+<h3>예시 7 — 표준 중분류에 없는 기술 (Process/Equipment, Pkg &gt; 기타 (Pkg) + 신규라벨후보)</h3>
+<pre><code class="language-json">[
+  {
+    &quot;skey&quot;: &quot;YY/100007&quot;,
+    &quot;분류1_주&quot;: &quot;Process&quot;,
+    &quot;분류1_부&quot;: &quot;Equipment&quot;,
+    &quot;분류2_대&quot;: &quot;Pkg&quot;,
+    &quot;분류2_중&quot;: &quot;기타 (Pkg)&quot;,
+    &quot;분류2_소&quot;: &quot;Laser Debonding | Temporary Carrier&quot;,
+    &quot;청구유형&quot;: &quot;방법&quot;,
+    &quot;특징&quot;: &quot;임시 캐리어와 박화 웨이퍼 사이 분리층에 레이저를 주사해 웨이퍼 손상 없이 떼어냄&quot;,
+    &quot;분류근거&quot;: &quot;임시 접합 캐리어를 떼는 패키징 공정, 표준 중분류에 없음&quot;,
+    &quot;키워드&quot;: &quot;laser debonding, temporary bonding, carrier wafer, release layer, wafer thinning&quot;,
+    &quot;확신도&quot;: &quot;H&quot;,
+    &quot;신규라벨후보&quot;: &quot;Temporary Bonding/Debonding&quot;
+  }
+]
+</code></pre>
+<blockquote>
+<p><strong>해설</strong>: 디본딩은 Pkg 공정이지만 Pkg 표준 중분류(Hybrid Bonding · Chiplet/3D IC · Fan-out/WLP · Dicing/Singulation · Backgrinding) 어디에도 맞지 않는다. 이름을 지어 분류2_중에 쓰지 않고 <code>기타 (Pkg)</code>로 둔 뒤 새 이름은 <code>신규라벨후보</code>에 적는다.</p>
+</blockquote>
+<hr />
+<h2>7. (삭제) 기술백서 챕터 매핑</h2>
+<p>v9.2에서 <code>기술백서_챕터</code> 출력 열을 없애면서 챕터 표도 지웠다(쓰이지 않음). 그 자리는 <code>신규라벨후보</code>(§0-4)다.</p>
+<hr />
+<h2>8. 사용 환경 (참고)</h2>
+<ul>
+<li>자동화가 노트북에 이 가이드와 특허 원문(맨 앞 D)을 소스로 넣고, "이번 skey 목록"을 적은 질문을 보낸다. 한 질문에 보통 5~20건.</li>
+<li>LLM은 그 skey들만 분석해 맨 앞 C의 12개 키 JSON 배열 하나로 답한다. 다음 배치를 묻는 안내 · 분포 요약 · 설명은 쓰지 않는다.</li>
+<li>결과 JSON은 자동화가 <code>skey</code>로 원본 목록과 합쳐 엑셀로 만들고(§0-3), 분류1_주~분류2_중은 WINTELIPS 태그로, 특징 · 분류2_소 · 확신도 등은 메모(200자)로 조립해 넣는다. 메모 글자 수 맞추기는 자동화가 한다.</li>
+</ul>
+<hr />
+<h2>9. LLM 분석 체크리스트 (특허 1건마다)</h2>
+<ol start="0">
+<li><strong>원문 확인</strong>: 이번 skey 목록의 특허 원문(맨 앞 D)을 연다. 가이드 예시 · 사례표의 결과는 베끼지 않는다. 다른 특허 내용을 섞지 않는다.</li>
+<li><strong>skey</strong>: 이번 skey 목록의 값을 그대로(§0-2-2 — 공개번호 US2026… 아님).</li>
+<li><strong>청구유형 · 분류1_주 (§1 · §1-4 · STEP A)</strong>: 원문 청구항 1의 청구 대상으로 정한다. AI 요약으로 정하지 않는다.<ul>
+<li>구조 · 소자 → <code>Device</code> / 소자를 만드는 방법 → <code>Process</code>(부 <code>Device</code>) / 단일 공정 방법 → <code>Process</code> / 장치 → <code>Equipment</code> / 조성물 → <code>Material</code> / 데이터 처리만 → <code>SW</code></li>
+<li>SW 우선 타이브레이커: 계측 알고리즘 · computer program · controller programmed to … 가 장치 형태와 섞여 모호하면 Equipment보다 SW.</li>
+</ul>
+</li>
+<li><strong>분류1_부 (§1-1-1 · §4-7-2-a)</strong>: 다른 카테고리의 살아 있는 독립항 중 기여가 큰 1개만, 없으면 <code>""</code>. 분류2 값(MI · Pkg · Parts) 금지.</li>
+<li><strong>분류2_대 (STEP B · §4-6 · §4-7 · §2-1-3 · §1-4)</strong>:<ul>
+<li>소자 타입(6종)이 청구 대상 그 자체 → <code>Device</code>. 소자 타입 없는 구조 → 공정 도메인(패키지 기판 → Pkg, 배선 · 콘택 → Depo, 오버레이 타겟 → MI). 응용 예시의 소자 이름은 무시.</li>
+<li>측정 · 식별로 끝나면 <code>MI</code>, 물리 공정으로 끝나면 그 공정(terminal action).</li>
+<li>부품: 배경이 압도적으로 한 공정이면 그 공정, 범용이면 <code>Parts</code>, 팹 유틸리티면 <code>Facility</code>.</li>
+<li>SW는 적용처가 아니라 SW가 해결하는 기술 대상.</li>
+<li>신규성이 구조에 있고 공정이 공지기술이면 공정 도메인으로 끌려가지 않는다(§4-7-1-a).</li>
+<li>반도체 인접이나 체계 밖 → <code>Other</code>, 반도체와 무관 → <code>Noise</code>(§5).</li>
+</ul>
+</li>
+<li><strong>분류2_중</strong>: 압축표 A의 그 대분류 줄에서 글자 그대로. Depo는 Gapfill 판정(§2-1-2) 먼저, Parts는 기능 부위(§4-7-5 STEP B). 맞는 값이 없으면 <code>기타 (&lt;대분류&gt;)</code> + 신규라벨후보. Other · Noise는 <code>""</code>.</li>
+<li><strong>분류2_소</strong>: 세부 기술 1~3개, 중요한 것부터. Device(규칙 2)면 공정 내용을 맨 앞에. Gapfill이면 기법(FCVD 등) + 적용 위치(STI 등).</li>
+<li><strong>CPC 교차 확인 (§4-3 · §4-5)</strong>: 맨 앞 CPC 우선. 청구항과 충돌하면 청구항 우선.</li>
+<li><strong>특징</strong>: 핵심 사상 · 차별점 한 문장, 90자 이내.</li>
+<li><strong>분류근거</strong>: 분류를 정한 이유 한 문장, 60자 이내, 기술 용어로(가이드 절 번호 금지).</li>
+<li><strong>키워드 (§3-2)</strong>: 영문 5~8개, 분류2_대 · 분류2_중 이름과 같은 말 빼기, 횡단 도메인 넣기.</li>
+<li><strong>확신도 (§0-5)</strong>: H / M / L. M · L이면 분류근거에 이유.</li>
+<li><strong>신규라벨후보 (§0-4)</strong>: 분류2_중이 <code>기타 (…)</code>일 때만 채운다.</li>
+<li><strong>출력 직전 점검</strong>: 맨 앞 C의 점검 목록을 모든 객체에 적용 → 위반이 있으면 고친 뒤 출력.</li>
+<li><strong>출력</strong>: ```json 코드블록 하나에 JSON 배열만. 객체 수 = 이번 skey 목록 수.</li>
+</ol>
+<hr />
+<h2>9-2. 🆕 batch 단위 분포 균형 자가 검증 (v5 신설)</h2>
+<blockquote>
+<p><strong>배경</strong>: 단건 분류 정확도와 별개로 batch 다건(20~100건)을 일괄 분류한 결과가 4,771건 baseline 분포에서 크게 벗어나면 분류 로직에 체계적 편향이 있을 가능성이 높다. v5에서는 batch 분석 종료 시점에 LLM이 자가 진단을 수행한다.</p>
+</blockquote>
+<h3>9-2-1. 4,771건 Baseline 분포 (참고용)</h3>
+<h4>분류1 baseline</h4>
+<table>
+<thead>
+<tr>
+<th>v5 라벨</th>
+<th>비율</th>
+<th>n=20 batch 예상 건수</th>
+<th>n=100 batch 예상 건수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Equipment</td>
+<td>58.2%</td>
+<td>11~13건</td>
+<td>53~63건</td>
+</tr>
+<tr>
+<td>Process</td>
+<td>26.9%</td>
+<td>4~6건</td>
+<td>22~32건</td>
+</tr>
+<tr>
+<td>SW</td>
+<td>9.1%</td>
+<td>1~2건</td>
+<td>6~12건</td>
+</tr>
+<tr>
+<td>Device</td>
+<td>3.6%</td>
+<td>0~1건</td>
+<td>1~6건</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>1.5%</td>
+<td>0~1건</td>
+<td>0~3건</td>
+</tr>
+<tr>
+<td>Material</td>
+<td>0.5%</td>
+<td>0건</td>
+<td>0~2건</td>
+</tr>
+</tbody>
+</table>
+<h4>분류2_대 baseline</h4>
+<table>
+<thead>
+<tr>
+<th>v5 라벨</th>
+<th>비율</th>
+<th>n=20 batch 예상 건수</th>
+<th>n=100 batch 예상 건수</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Depo</td>
+<td>36.7%</td>
+<td>6~9건</td>
+<td>32~42건</td>
+</tr>
+<tr>
+<td>Etch</td>
+<td>16.0%</td>
+<td>2~4건</td>
+<td>12~20건</td>
+</tr>
+<tr>
+<td>MI</td>
+<td>15.1%</td>
+<td>2~4건</td>
+<td>11~19건</td>
+</tr>
+<tr>
+<td>Parts (구 Infra 다수)</td>
+<td>~23%</td>
+<td>3~7건</td>
+<td>15~35건</td>
+</tr>
+<tr>
+<td>Facility (구 Infra 일부)</td>
+<td>~2%</td>
+<td>0~1건</td>
+<td>1~4건</td>
+</tr>
+<tr>
+<td>Litho</td>
+<td>10.0%</td>
+<td>1~3건</td>
+<td>7~13건</td>
+</tr>
+<tr>
+<td>Pkg</td>
+<td>5.7%</td>
+<td>0~2건</td>
+<td>3~8건</td>
+</tr>
+<tr>
+<td>CMP</td>
+<td>3.1%</td>
+<td>0~1건</td>
+<td>1~5건</td>
+</tr>
+<tr>
+<td>Clean</td>
+<td>2.0%</td>
+<td>0~1건</td>
+<td>0~4건</td>
+</tr>
+<tr>
+<td>IMP</td>
+<td>(신규)</td>
+<td>0~1건</td>
+<td>0~3건 (4771건에 IMP 단독 라벨 부재로 추정치만)</td>
+</tr>
+<tr>
+<td>Device</td>
+<td>(소자 구조)</td>
+<td>0~1건</td>
+<td>1~5건 (etc/error 흡수분)</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>&lt;1%</td>
+<td>0건</td>
+<td>0~2건</td>
+</tr>
+</tbody>
+</table>
+<h3>9-2-2. 자가 검증 절차</h3>
+<p>batch 분석 종료 직전 LLM은 다음을 수행한다:</p>
+<pre><code>1. 자기 출력의 분류1 분포 집계 (예: n=20 batch에서 Equipment 5건, Process 15건...)
+2. 각 카테고리별 baseline 비율과 비교
+3. ±15%p 이상 벗어나는 카테고리 식별
+4. 벗어남이 발견되면 batch 특성(예: ASML 전용 batch는 MI/Litho 편중 자연스러움)을 검토
+5. 자연스러운 batch 편향이 아니라면 § 1-1, §4-6 룰 재적용하여 의심 케이스 재분류
+6. 점검 결과 보고 글은 출력하지 않는다(9-2-5). 의심 건만 규칙을 다시 적용해 고친다.
+</code></pre>
+<h3>9-2-3. 자연스러운 batch 편향 (재분류 불필요)</h3>
+<table>
+<thead>
+<tr>
+<th>batch 특성</th>
+<th>자연스러운 편향</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top 설비사 단독 batch</td>
+<td>해당 설비사 주력 도메인 편중 (예: KLA → MI 80%+, Disco → Pkg 80%+)</td>
+</tr>
+<tr>
+<td>특정 기술 키워드 검색 batch</td>
+<td>해당 도메인 편중 (예: "ALD" 검색 → Depo 90%+)</td>
+</tr>
+<tr>
+<td>신규 출원 batch (최근 1년)</td>
+<td>EUV/HBM/GAA 편중 가능</td>
+</tr>
+<tr>
+<td>특정 시기 (2024 하반기 이후)</td>
+<td>BSPD/3D NAND 편중 가능</td>
+</tr>
+</tbody>
+</table>
+<h3>9-2-4. 의심해야 할 편향 (재검증 필수)</h3>
+<table>
+<thead>
+<tr>
+<th>편향 패턴</th>
+<th>의심 원인</th>
+<th>재검증 룰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>SW가 5% 미만</strong></td>
+<td>LLM이 §1-1 A4-1(method이지만 데이터 처리만) SW 판별 룰 미적용 가능</td>
+<td>metrology method 케이스 재검사</td>
+</tr>
+<tr>
+<td><strong>Device가 0건</strong></td>
+<td>etc/error 흡수 룰 미적용 → §1-4-1 재적용</td>
+<td>"method of forming" · 소자 구조 청구항 재검사</td>
+</tr>
+<tr>
+<td><strong>분류2_대=Device가 많음</strong></td>
+<td>🆕 소자 타입 없는 구조(패키지 기판 · 배선 · 계측 타겟)까지 Device로 보냄</td>
+<td>§1-4 규칙 2 · 3 재검사</td>
+</tr>
+<tr>
+<td><strong>Pkg가 baseline의 2배 이상</strong></td>
+<td>§4-6 terminal action 룰 위배 → 본딩 정렬 검사 특허를 Pkg로 잘못 분류 가능</td>
+<td>"identifying/measuring" terminal action 재검사</td>
+</tr>
+<tr>
+<td><strong>Other가 10% 이상</strong></td>
+<td>분류2_대 매핑 시도 부족 → §1-4-1 etc/error 룰 미적용 가능</td>
+<td>소자 구조 청구항을 Device로 흡수</td>
+</tr>
+<tr>
+<td><strong>분류1_부 공란이 100%</strong></td>
+<td>§1-1-1 다중 독립항 점검 누락</td>
+<td>다른 카테고리 독립항 존재 여부 재검사</td>
+</tr>
+</tbody>
+</table>
+<h3>9-2-5. 분포 점검 결과는 출력하지 않는다</h3>
+<p>분포 점검(9-2-2)은 속으로만 한다. 의심 건은 규칙을 다시 적용해 고치되, JSON 배열 밖에 분포 요약 · 보고 글을 붙이지 않는다.</p>
+<hr />
+<h2>부록 H. 판 변경 이력 (분석에 쓰지 않음 — 참고)</h2>
+<blockquote>
+<ul>
+<li><strong>v9.2</strong> — 맨 앞 변경 요약 참조 (2026-12-17).</li>
+<li><strong>v9.1</strong> — 맨 앞에 URL 소스 규약(0-A~0-D: Justia 페이지 소스 · skey = 출원번호 · 메타데이터 없음) 추가 (2026-10-23). 분류 규칙은 v9.0과 같음.
+<strong>갱신 이력</strong>:</li>
+<li><strong>v9.0</strong> — <strong>🆕 분류2_대 대분류 전면 재편 (10→12개, 설비 부품 문제 해결)</strong>: 2026년 1~6월 설비사 특허 1,609건 분석에서 <code>Infra</code>가 408건(25.4%)으로 비대하고 그 정체가 "설비 내 HW 모듈"과 "팹 유틸리티"의 혼재임을 확인. <strong><code>Infra</code>를 해체하여 <code>Parts</code>(설비 내 HW 모듈 — 챔버 안 부품)와 <code>Facility</code>(팹 레벨 유틸리티 — 배기저감·스크러버·가스재생)로 분리</strong>. <code>Parts</code>는 기능 부위별 8중분류(Wafer Support/Gas Delivery/Chamber Consumable/Chamber Body·Seal/Component Coating/Power·RF/Thermal/Transport·Stage). <strong>🆕 §2-1-3 Parts vs 공정 경계룰 신설</strong>: 부품 91%가 공정 무관/공용이라 공정 대분류 밑에 못 넣음 → 부품은 기능 부위로 통계, 공정 연관은 분류2_소·키워드 태그(Etch-oriented 등)로 검색 보강. 공정이 압도적으로 명확한 9%만 그 공정으로(§4-7-1). <strong>🆕 <code>Other</code>/<code>Noise</code> 분리</strong>: <code>Other</code>=반도체 인접이나 체계 밖(양자소자·MEMS), <code>Noise</code>=반도체 완전 무관(의약·펌프·창고비전). 판정 질문 "반도체 종사자에게 의미 있는가". <strong>🆕 중분류 추가</strong>: Litho에 <code>Computational Litho</code>(OPC 등), MI에 <code>In-situ Sensor</code>(플라즈마 프로브·RGA 등). 표준 중분류 총 54개. §0-2-1 허용값·§4-7-5·§9 체크리스트·CPC 매핑표 전면 갱신</li>
+<li><strong>v8.2</strong> — <strong>🆕 최상단 핵심 룰 배너 신설</strong>(가이드가 길어 핵심 룰 누락 방지 — 부록 Z 최우선·skey 단독 식별·순서 폐지·JSON 배열만 출력 4가지를 맨 앞에 재강조), <strong>🆕 <code>순서</code> 컬럼 완전 폐지</strong>(식별자를 <code>skey</code> 하나로 단일화 — 운영이 NotebookLM URL+skey 기반이고 엑셀 정리도 skey로 매칭하므로 <code>순서</code> 불필요; 본문 §0-2/§0-3·부록 Z 전반에서 제거; 출력 key 17개 = <code>skey</code>+16개, 부록 Z의 18 key도 17 key로 축소), <strong>🆕 SW/MI 경계 모순 해소</strong>(§0-2-1 "분류1_부에 분류2 값 금지"와 §6 예시7 "SW/MI"의 모순 제거 — 규칙 명문화: "SW이면서 계측 성격이면 분류1_주=SW·분류1_부=Process 또는 공란, 계측 성격은 분류2_대=MI로만 표현, 분류1_부에 MI/Pkg 등 분류2 값 절대 금지"; §1-1·§6 예시7 수정, §0-2-1 자가검증에 SW/MI 예시 1줄 추가), <strong>🆕 분류1_주 SW 우선 타이브레이커</strong>(같은 특허 재분석 시 분류1_주가 SW↔Equipment로 흔들리는 문제 — §1-1에 "계측 알고리즘/computer program 청구항은 Equipment보다 SW 우선" 1줄 추가)</li>
+<li><strong>v8.1</strong> — <strong>🆕 부록 Z 신설 (NotebookLM URL-소스 자동화 환경 규약, 최우선 적용)</strong>: 실제 운영 환경이 "batch JSONL 업로드"가 아니라 "NotebookLM에 Wintelips URL(명세서 tabGb=DS / 청구항 tabGb=CL)을 소스로 첨부하고 JSON을 받는" 자동화 파이프라인임을 반영. 입력 경로(URL 소스)·식별자(<code>skey</code> 기준)·출력 형식만 재정의하며 <strong>§1~§5 분류 로직과 §0-3 JSON 규약은 100% 그대로 유지</strong>. 식별자 <code>skey</code>는 URL 파라미터 값을 그대로 복사(자동화 코드가 skey로 엑셀 행 매칭). 본 부록은 입력·식별자·출력 형식 지시 중 충돌하는 부분보다 우선</li>
+<li><strong>v8.0</strong> — <strong>🆕 출원번호 추출 규칙 신설</strong>(§0-2-2: NotebookLM에 Google Patents 링크를 직접 소스로 넣으면 공개번호 <code>US20260128258A1</code>을 출원번호로 오추출하는 문제 해결 — 공개번호 vs 출원번호 구분표, <code>xx/xxxxxx</code> 형식 추출 STEP, <code>US</code>로 시작하면 공개번호 오추출이라는 자가검증 체크 추가), <strong>🆕 §4-7 발명 사상 우선 룰 대폭 보강</strong>(9건 실특허 테스트로 드러난 빈틈 4가지 명문화): §4-7-1-a 사상우선(§4-7-1) vs 구조우선(§1-4 Device) 충돌 우선순위("신규성 소재지가 분류2_대 결정 — 공정이 공지기술이면 구조 도메인 유지, staggered DRAM 사례"); §4-7-2-a 다중 독립항 분류1_부 결정 규칙(주는 신규성 실린 최상위 카테고리, 부는 기여 큰 1개만, 부에 2개 병기 금지, 형식적 system controller 독립항 제외); §4-7-5 Infra 경계 규칙("소거법 Infra" 통제 — STEP A 적용처 우선 점검[특정 장비 전용 부품은 그 장비 도메인], STEP B Infra 5종 중분류 물리 핵심 대상 기준); §4-7-6 §4-7 적용 시 확신도 판정 기준(3-근거 정합 기반 HIGH/MID/LOW 표, CPC 혼선·사상-적용처 충돌 시 MID); §4-7-7 대표키워드 횡단 보강 규칙(사상으로 분류하되 연상 도메인은 키워드 병기), <strong>🆕 §9 체크리스트 v8 갱신</strong></li>
+<li><strong>v7.0</strong> — <strong>🆕 Depo에 <code>Gapfill</code> 표준 중분류 신설</strong>(설비사 특허에서 갭필 빈번 + 갭필만 검색·집계하는 실수요자 다수 → Depo 중분류 6개→7개; 갭필 담당자는 <code>분류2_대=Depo, 분류2_중=Gapfill</code>로 한 번에 필터링; §2-1 Depo 표 개정), <strong>🆕 Gapfill 판정 룰 신설</strong>(§2-1-2: "빈 공간 유전체 매립이 사상이면 증착 기법 CVD/ALD보다 Gapfill 우선"; 금속 매립·단순 라이너·패키지 레벨 구분; 분류2_소 controlled list로 FCVD/fALD/Spin-on/Selective/Volume Expansion/Pkg-level 등 권장 — 첨부 Gapfill 기술백서의 정밀 7단 분류는 채택하지 않고 단일 중분류+소분류 메모로 단순화), <strong>🆕 발명 사상(Intent) 우선 도메인 룰 신설</strong>(§4-7: 5건 실특허 테스트로 합의된 3개 정책 명문화 — ①플라즈마 챔버 부품 구조라도 명세서 배경이 특정 공정이면 그 공정 도메인으로[배경이 전부 식각이면 Etch], ②분류1 주/부는 살아있는 독립항 주어 우선·발명 사상은 부, ③분류1=SW일 때 분류2_대는 적용처가 아니라 SW가 해결하는 기술 대상 기준; 공통정신은 "이 특허를 리뷰할 분야 담당자가 누구인가"), <strong>🆕 §9 체크리스트 v7 갱신</strong>(단계 11·12에 §4-7 사상 우선·Gapfill 판정 반영)</li>
+<li><strong>v6.0</strong> — <strong>🆕 출력에서 <code>출원인</code> 컬럼 제거</strong>(소스 데이터 성격상 출원인이 출력 식별자로 불필요 — 출력은 <code>순서</code> → <code>출원번호</code> → 분석/분류 정보 순서로 구성; 18컬럼 → <strong>17컬럼</strong>으로 축소; §0-2 전면 개정), <strong>🆕 출력 포맷을 CSV → JSON으로 전환</strong>(후속 Python 파이프라인으로 바로 엑셀 변환하기 위함 — LLM은 분석 결과를 JSON 배열 형식으로 반환; 각 특허 = 1개 JSON 객체, 17개 key 고정; §0-3 CSV 규약 폐지 → JSON 출력 규약 신설; 셀 이스케이프 룰 대신 JSON 문자열 이스케이프 룰 적용), <strong>🆕 분류2_중 표준화 — 통계 가능한 고정 셋으로 재설계</strong>(218건 분석 결과 분류2_중이 42개 고유값으로 과도하게 세분화되어 절반 이상이 5건 이하 long-tail → 통계 집계 불가 진단; v6에서 분류2_중을 <strong>대분류별로 고정된 표준 중분류 셋(공정 도메인 + Device 합계 약 45개)</strong>으로 한정하여 통계축 확보; §2 분류2 체계 전면 재편), <strong>🆕 분류2_소를 자유 키워드 슬롯으로 격하</strong>(기존 130개 long-tail 소분류를 표준 셋에서 해방 — 분류2_소는 통계 대상이 아닌 세부 기술 메모로 자유 기재; 통계는 분류1·분류2_대·분류2_중 3개 축으로만 수행), <strong>🆕 §9 체크리스트 v6 갱신</strong>(출원인 제거·JSON 출력·중분류 표준 셋 검증 단계 반영)</li>
+<li><strong>v5.0</strong> — 🆕 4,771건 실데이터 통계 검증 반영, 🆕 기존 분류 라벨 호환 표 신설(§0-6), 🆕 IMP 도메인 위치 재정의(§2-1-1), 🆕 etc/error 케이스 정식 처리 룰(§1-4-1), 🆕 분류1·분류2 분포 균형 검증 룰(§9-2), 🆕 부록 H "실데이터 분포 baseline"</li>
+<li><strong>v4.4</strong> — <code>대표키워드</code> 컬럼 신설, §2-2 표준 키워드 풀(8개 카테고리·약 120개), §3-2 키워드 추출 룰</li>
+<li><strong>v4.2</strong> — 분류1/분류2 필드 허용값 명문화(§0-2-1), 계측 vs 공정 분리 룰(§4-6 terminal action), 다중 독립항 분류1_부 룰(§1-1-1)</li>
+<li><strong>v4.1</strong> — <code>순서</code> 컬럼, 소자 형성 방법 판별 룰, Device 소자 타입 분류2_중, SW vs Process 룰, 예시 더미화</li>
+<li><strong>v4.0</strong> — SW 카테고리 신설(6대 속성), CPC vs 청구항 충돌 룰(§4-5), 소분류 슬롯 23개 등재</li>
+<li>v3.0 — Chat-Native 패러다임 전환, 컬럼명 한글 단순화</li>
+<li>v2.x — CPC 우선순위 룰, 엑셀 컬럼 기반 출력 구조 도입</li>
+</ul>
+</blockquote>
+<h2>부록 I. v8.0 변경 항목 상세 표</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>보강 영역</th>
+<th>변경 내용</th>
+<th>영향 받는 섹션</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>🆕 출원번호 추출 규칙</strong></td>
+<td>§0-2-2 신설. NotebookLM에 Google Patents 링크를 직접 소스로 넣으면 <strong>공개번호</strong>(<code>US20260128258A1</code>)를 출원번호로 오추출 → <strong>출원번호</strong>(application number, <code>19/371,814</code> → <code>19/371814</code>) 추출 규칙 명문화. 공개번호 vs 출원번호 구분표, <code>xx/xxxxxx</code> 정규화 STEP, <code>US</code>/<code>2026</code>으로 시작하면 오추출이라는 자가검증</td>
+<td>§0-2-2 (신설), §9 (단계 1·21)</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>🆕 사상 vs 구조 충돌 우선순위</strong></td>
+<td>§4-7-1-a 신설. 소자 구조+제조방법 공존 시 "신규성 소재지가 분류2_대 결정" — 공정이 공지기술이면 Device 유지, 공정 기법이 신규면 그 공정. staggered DRAM 사례</td>
+<td>§4-7-1-a (신설), §9 (단계 11)</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>🆕 다중 독립항 분류1_부 규칙</strong></td>
+<td>§4-7-2-a 신설. 주=신규성 실린 최상위 카테고리, 부=기여 큰 1개만(2개 병기 금지), 형식적 system controller 독립항 제외, 잔여는 분류2_소·키워드로 보존</td>
+<td>§4-7-2-a (신설), §9 (단계 3·21)</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>🆕 Infra 경계 규칙</strong></td>
+<td>§4-7-5 신설. "소거법 Infra" 통제 — STEP A 적용처 우선(특정 장비 전용 핵심 부품은 그 장비 도메인, SEM 컬럼 냉각→MI), STEP B Infra 5종 중분류 물리 핵심 대상 기준(소거법 금지)</td>
+<td>§4-7-5 (신설), §9 (단계 11)</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>🆕 §4-7 확신도 판정 기준</strong></td>
+<td>§4-7-6 신설. 3-근거 정합 HIGH/MID/LOW 표. CPC 혼선=MID, 사상-적용처 충돌=MID, 공정 보냄+CPC 부합=HIGH. MID/LOW 시 근거에 사유 명시</td>
+<td>§4-7-6 (신설), §9 (단계 13)</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>🆕 대표키워드 횡단 보강</strong></td>
+<td>§4-7-7 신설. 사상 도메인에 보냈으면 연상 도메인도 키워드 병기(본딩시스템→Infra면 bonding·pkg 등). 통계축은 사상 하나, 검색 누락은 키워드 방지</td>
+<td>§4-7-7 (신설), §9 (단계 17)</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>🆕 §9 체크리스트 v8 갱신</strong></td>
+<td>단계 1(출원번호 추출)·3(부 규칙)·11(구조충돌·Infra경계)·13(확신도)·17(키워드)·21(출원번호·부 검증) 보강</td>
+<td>§9</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>v8 설계 근거</strong>: TEL·ASM·ASML·Lam·Disco·Applied Materials 등 <strong>9건 실특허 테스트</strong>에서 반복 관찰된 v7의 빈틈을 명문화. 특히 ①분류1_부 즉흥성, ②사상 vs 구조 우선순위 부재, ③Infra 소거법 쏠림(9건 중 5건), ④확신도 들쭉날쭉을 정식 룰로 해결.</p>
+</blockquote>
+<h3>부록 I-(-1). v7.0 변경 항목 (직전 버전 — 참고)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>보강 영역</th>
+<th>변경 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Depo에 <code>Gapfill</code> 중분류 신설</td>
+<td>6→7개. 갭필만 검색·집계하는 실수요자용. §2-1-2 판정룰("매립이 사상이면 기법보다 Gapfill 우선")</td>
+</tr>
+<tr>
+<td>2</td>
+<td>발명 사상(Intent) 우선 도메인 룰</td>
+<td>§4-7. ①부품이라도 배경이 특정 공정이면 그 공정, ②분류1 주/부 독립항 주어 우선, ③SW는 적용처 아닌 해결 대상 기준</td>
+</tr>
+<tr>
+<td>3</td>
+<td>§9 체크리스트 v7 갱신</td>
+<td>단계 11·12에 §4-7 사상 우선·Gapfill 판정 반영</td>
+</tr>
+</tbody>
+</table>
+<h3>부록 I-0. v6.0 변경 항목 (참고)</h3>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>보강 영역</th>
+<th>변경 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>출력에서 <code>출원인</code> 제거</td>
+<td>출력 식별자를 <code>순서</code>·<code>출원번호</code> 2개로 축소, 18→17컬럼. 출원인은 입력 참고만, 후속 Python 병합 단계에서 결합</td>
+</tr>
+<tr>
+<td>2</td>
+<td>출력 포맷 CSV → JSON</td>
+<td>특허 1건=객체 1개, 17 key 고정, JSON 이스케이프, 유효 JSON 검증, Python 엑셀 변환</td>
+</tr>
+<tr>
+<td>3</td>
+<td>분류2_중 표준화</td>
+<td>218건 42개 long-tail 진단 → 대분류별 표준 셋(약 46개)으로 한정, 자유 생성 금지</td>
+</tr>
+<tr>
+<td>4</td>
+<td>분류2_소 자유 슬롯 격하</td>
+<td>long-tail 소분류를 통계 제외 세부 메모로, 통계는 분류1·분류2_대·분류2_중 3축</td>
+</tr>
+<tr>
+<td>5</td>
+<td>§9 체크리스트 v6 갱신</td>
+<td>출원인 제거·JSON 출력·표준 셋 검증 self-check 추가</td>
+</tr>
+</tbody>
+</table>
+<h3>부록 I-1. 218건(2026-05) 진단 근거 — 분류2_중 통계 불가 사유</h3>
+<p>v5로 분석한 2026년 5월 공개특허 218건의 분류2_중 분포:</p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>수치</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>분류2_중 고유값 개수</td>
+<td><strong>42개</strong></td>
+</tr>
+<tr>
+<td>5건 이하 long-tail 중분류 개수</td>
+<td><strong>과반 (20개 이상)</strong></td>
+</tr>
+<tr>
+<td>1~2건짜리 중분류 개수</td>
+<td>약 14개</td>
+</tr>
+</tbody>
+</table>
+<p>대표 long-tail 예: <code>CMP Endpoint Detection 정밀화</code>(1), <code>New Memory</code>(1), <code>Logic</code>(1), <code>포토레지스트 &amp; 현상</code>(1), <code>전해 도금</code>(1), <code>초임계 유체 세정</code>(1), <code>환경/지속가능성</code>(1) 등. 이런 1~2건 라벨이 매 배치 누적되면 중분류 통계가 수십 개 단발성 카테고리로 파편화된다. v6 표준 셋(대분류별 3~6개 고정)으로 정돈하여 <strong>연간 누적 데이터의 중분류 단위 집계·추세 분석</strong>이 가능해진다.</p>
+<h3>부록 I-2. v7 통계 3축 요약</h3>
+<table>
+<thead>
+<tr>
+<th>통계축</th>
+<th>라벨 수</th>
+<th>용도</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>분류1 (주)</td>
+<td>6개</td>
+<td>기술 속성 분포 (Equipment/Process/SW/Device/Material/Other)</td>
+</tr>
+<tr>
+<td>분류2_대</td>
+<td>10개 (+Device)</td>
+<td>공정 도메인 분포</td>
+</tr>
+<tr>
+<td>🆕 분류2_중</td>
+<td>약 46개 (대분류별 3~7, Depo에 Gapfill 포함)</td>
+<td>공정 도메인 내 세부 기술군 분포</td>
+</tr>
+<tr>
+<td>분류2_소</td>
+<td>자유</td>
+<td>(통계 제외 — 검색·열람용 메모)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><em>반도체 설비사 기술분류 마스터가이드 v9.2</em></p>
+</body></html>
